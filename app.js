@@ -178,16 +178,23 @@ const pages = {
     <div class="panel memoriam"><h2>Recently passed away <a class="more-link" href="#/deceased">In memoriam →</a></h2>
       <div class="pgrid wide">${recentDead.map(p => personCard(p, `Died ${fmtDate(P[p].x.died)}${P[p].x.age != null ? `, aged ${P[p].x.age}` : ""} · ${new Set([...(ACT[p] || []), ...(DIR[p] || [])]).size} films seen`)).join("")}</div></div>`;
   },
-  diary(year) {
+  diary(year, kind) {
     const ys = [...new Set(DIARY.map(d => d.d.slice(0, 4)))].sort().reverse();
     year ||= ys[0];
-    const rows = DIARY.map((d, i) => i).filter(i => DIARY[i].d.startsWith(year)).reverse();
+    if (kind !== "first" && kind !== "rewatch") kind = "";
+    const inYear = DIARY.map((d, i) => i).filter(i => DIARY[i].d.startsWith(year)).reverse();
+    const nRw = inYear.filter(i => DIARY[i].rw).length;
+    const rows = kind === "rewatch" ? inYear.filter(i => DIARY[i].rw) : kind === "first" ? inYear.filter(i => !DIARY[i].rw) : inYear;
     const rated = rows.map(i => DIARY[i].r).filter(r => r != null);
-    return `<h1>Diary ${esc(year)}</h1><div class="filters">${ys.map(y => y === year ? `<b>${y}</b>` : `<a href="#/diary/${y}">${y}</a>`).join("")}</div>
-      <p class="muted">${rows.length} entries · average rating ${r2(avg(rated))} · ${rows.filter(i => DIARY[i].rw).length} rewatches</p>
+    const kinds = [["", "All", inYear.length], ["first", "First watches", inYear.length - nRw], ["rewatch", "🔁 Rewatches", nRw]];
+    const sfx = kind ? "/" + kind : "";
+    const label = kind === "rewatch" ? " · rewatches" : kind === "first" ? " · first watches" : "";
+    return `<h1>Diary ${esc(year)}</h1><div class="filters">${ys.map(y => y === year ? `<b>${y}</b>` : `<a href="#/diary/${y}${sfx}">${y}</a>`).join("")}</div>
+      <div class="filters">${kinds.map(([k, t, n]) => k === kind ? `<b>${t} (${n})</b>` : `<a href="#/diary/${year}${k ? "/" + k : ""}">${t} (${n})</a>`).join("")}</div>
+      <p class="muted">${rows.length} entries${label} · average rating ${r2(avg(rated))}${kind ? "" : ` · ${nRw} rewatches`}</p>
       ${table([
         { t: "Date", v: i => DIARY[i].d, h: i => fmtDate(DIARY[i].d) },
-        { t: "Film", v: i => F[DIARY[i].m]?.t.toLowerCase(), h: i => filmLink(DIARY[i].m) + (DIARY[i].rw ? '<span class="pill">rewatch</span>' : "") + (DIARY[i].c ? '<span class="pill cin">🎟️ cinema</span>' : "") },
+        { t: "Film", v: i => F[DIARY[i].m]?.t.toLowerCase(), h: i => filmLink(DIARY[i].m) + (DIARY[i].rw ? '<span class="pill rw">🔁 rewatch</span>' : "") + (DIARY[i].c ? '<span class="pill cin">🎟️ cinema</span>' : "") },
         { t: "Director", v: i => F[DIARY[i].m]?.dir.map(p => P[p]?.n).join(), h: i => (F[DIARY[i].m]?.dir || []).map(personLink).join(", ") },
         { t: "Rating", n: 1, v: i => DIARY[i].r, h: i => stars(DIARY[i].r) },
       ], rows, { limit: 1000, cls: "diary" })}`;

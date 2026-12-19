@@ -235,5 +235,6 @@ details[open] .chev{transform:rotate(180deg)}
 .otd.full .otd-sum{margin-top:4px}
 .otd-people{margin-top:6px}
 .otd-people .panel.memoriam{margin-top:0}
+.pill.rw{background:rgba(120,220,150,.13);color:#8fe3a8}
 .pill.cin{background:rgba(255,140,40,.15);color:#ffb36b}
 .pill.cin.big{font-size:13px;padding:3px 12px;margin-left:0}
