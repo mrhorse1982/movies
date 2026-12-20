@@ -1,7 +1,7 @@
 "use strict";
 // Sequels to watch: #/sequels/<sequels|earlier|soon>/<az|most>. Data from data/sequels.json (find_sequels.py).
 let SEQ = null;
-fetch("data/sequels.json").then(r => r.json()).then(d => { SEQ = d; if (location.hash.startsWith("#/sequels") && S) route(); });
+fetch("data/sequels.json").then(r => r.json()).then(d => { SEQ = d; if (/^#\/(sequels|franchise\/)/.test(location.hash) && S) route(); });
 
 const tmdbUrl = id => `https://www.themoviedb.org/movie/${id}`;
 const unseenPoster = (m, note) => {
@@ -48,4 +48,25 @@ afterRender = function (r) {
   $("#sqf").oninput = () => { const q = $("#sqf").value.toLowerCase().trim(); let shown = 0;
     document.querySelectorAll(".sqrow").forEach(el => { const ok = !q || el.dataset.k.includes(q); el.hidden = !ok; shown += ok; });
     $("#sqnone").hidden = shown > 0; };
+};
+
+// On each franchise page: the entries in the matching TMDB series that haven't been watched yet.
+function franchiseUnseen(name) {
+  const ids = new Set(S.franchises[name] || []), seen = new Set(), out = [];
+  SEQ.series.filter(s => s.o.some(x => typeof x === "string" && ids.has(x))).forEach(s => s.m.forEach(m => { if (!seen.has(m.id)) { seen.add(m.id); out.push(m); } }));
+  return out.sort((a, b) => a.d.localeCompare(b.d));
+}
+const _franchisePage = pages.franchise;
+pages.franchise = function (name) {
+  const html = _franchisePage(name);
+  const n = decodeURIComponent(name || "");
+  if (!SEQ || !S.franchises[n]) return html;
+  const list = franchiseUnseen(n);
+  if (!list.length) return html;
+  const out = list.filter(m => !m.up), soon = list.filter(m => m.up);
+  const sec = `<h2 class="section">Not watched yet <span class="more-link">${out.length} released${soon.length ? ` · ${soon.length} coming soon` : ""} · <a href="#/sequels">All sequels to watch →</a></span></h2>
+    <div class="shelf">${list.map(m => unseenPoster(m, m.up ? "coming " + fmtDate(m.d) : m.d.slice(0, 4) + " · not seen")).join("")}</div>`;
+  const mark = '<div class="cols">';
+  const i = html.indexOf(mark);
+  return i < 0 ? html + sec : html.slice(0, i) + sec + html.slice(i);
 };
