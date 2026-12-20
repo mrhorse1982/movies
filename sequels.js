@@ -12,7 +12,7 @@ const unseenPoster = (m, note) => {
 };
 
 pages.sequels = function (tab, sort) {
-  if (!SEQ) return `<h1>Sequels to watch</h1><p class="muted">Loading…</p>`;
+  if (!SEQ) return `<h1>Sequels to watch</h1>${franchiseTabs("seq")}<p class="muted">Loading…</p>`;
   tab ||= "sequels"; sort ||= "az";
   const noThe = n => n.replace(/^(the|a)\s+/i, "");
   const want = { sequels: m => !m.up && !m.pre, earlier: m => !m.up && m.pre, soon: m => m.up }[tab];
@@ -21,7 +21,7 @@ pages.sequels = function (tab, sort) {
   const tabs = [["sequels", "Sequels not seen"], ["earlier", "Earlier entries not seen"], ["soon", "Coming soon"]];
   const nav = `<div class="filters subtabs">${tabs.map(([k, l]) => k === tab ? `<b>${l} (${count(k)})</b>` : `<a href="#/sequels/${k}">${l} (${count(k)})</a>`).join("")}</div>`;
   const list = SEQ.series.filter(s => s.m.some(want));
-  const intro = `<h1>Sequels to watch</h1><p class="muted">Films in the same series as something in your diary that you haven't seen yet, from TMDB's series lists (checked ${fmtDate(SEQ.built)}). Unseen posters open TMDB.</p>`;
+  const intro = `<h1>Sequels to watch</h1>${franchiseTabs("seq")}<p class="muted">Films in the same series as something in your diary that you haven't seen yet, from TMDB's series lists (checked ${fmtDate(SEQ.built)}). Unseen posters open TMDB.</p>`;
   const tiles = `<div class="tiles">${tile(count("sequels"), "Released sequels not seen", "⏭️")}${tile(SEQ.series.filter(s => s.m.some(m => !m.up && !m.pre)).length, "Series with one to catch up on")}
     ${tile(count("earlier"), "Earlier entries / prequels")}${tile(count("soon"), "Coming soon", "📆")}</div>`;
   if (tab === "soon") {
@@ -43,6 +43,7 @@ pages.sequels = function (tab, sort) {
 const _afterSeq = afterRender;
 afterRender = function (r) {
   _afterSeq(r);
+  if (r === "sequels") document.querySelector('nav a[href="#/franchises"]')?.classList.add("on");
   if (r !== "sequels" || !$("#sqf")) return;
   $("#sqf").oninput = () => { const q = $("#sqf").value.toLowerCase().trim(); let shown = 0;
     document.querySelectorAll(".sqrow").forEach(el => { const ok = !q || el.dataset.k.includes(q); el.hidden = !ok; shown += ok; });
