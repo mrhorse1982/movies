@@ -9,6 +9,7 @@ pip install openpyxl
 python3 build.py path/to/Movies_Top_20.xlsx
 TMDB_KEY_FILE=~/.secrets/tmdb_key python3 fetch_images.py   # only looks up new films; key file is never committed
 python3 build.py path/to/Movies_Top_20.xlsx                   # merge the new image paths
+TMDB_KEY_FILE=~/.secrets/tmdb_key python3 find_sequels.py    # refresh the Sequels to watch page
 git add data/ && git commit -m "Refresh data" && git push
 ```
 
