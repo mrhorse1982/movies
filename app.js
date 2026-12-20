@@ -309,7 +309,7 @@ const pages = {
     const best = rated.slice().sort((a, b) => fs(b).avg - fs(a).avg)[0], worst = rated.slice().sort((a, b) => fs(a).avg - fs(b).avg)[0];
     const most = names.slice().sort((a, b) => fs(b).views - fs(a).views)[0];
     const labels = { films: "Most films", rating: "Highest rated", views: "Most viewings", az: "A–Z" };
-    return `<h1>Franchises</h1><p class="muted">${names.length} series with at least two instalments in your diary.</p>
+    return `<h1>Franchises</h1>${franchiseTabs("mine")}<p class="muted">${names.length} series with at least two instalments in your diary.</p>
     <div class="tiles">${tile(names.length, "Franchises", "🎞️")}${tile(allIds.length.toLocaleString(), "Franchise films watched")}
       ${tile(personStats(allIds).views.toLocaleString(), "Diary entries")}${tile(r2(personStats(allIds).avg), `Average rating (overall ${OVERALL.toFixed(2)})`)}
       ${best ? tile(`<a href="#/franchise/${fran(best)}">${esc(best)}</a>`, `Best rated (3+ films) · ${r2(fs(best).avg)}`, "🏆") : ""}
@@ -369,6 +369,7 @@ const pages = {
     ], S.remakes, { sort: 0 })}`;
   },
 };
+const franchiseTabs = cur => `<div class="filters subtabs">${[["mine", "Your franchises", "#/franchises"], ["seq", "Sequels to watch", "#/sequels"]].map(([k, l, h]) => k === cur ? `<b>${l}</b>` : `<a href="${h}">${l}</a>`).join("")}</div>`;
 function bars(labels, vals, lab = l => l) {
   const mx = Math.max(1, ...vals);
   return `<div class="bars">${vals.map(v => `<div style="height:${v / mx * 100}%"><span>${v || ""}</span></div>`).join("")}</div><div class="barlabels">${labels.map(l => `<span>${lab(l)}</span>`).join("")}</div>`;
