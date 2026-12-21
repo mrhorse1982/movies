@@ -17,7 +17,7 @@ const panel = (title, body, extra = "") => `<div class="panel"><h2>${title}${ext
 
 function statsNav(tab, min) {
   const tabs = [["overview", "Overview"], ["directors", "Directors"], ["actors", "Actors"], ["films", "Films"]];
-  return `<div class="filters subtabs">${tabs.map(([k, l]) => k === tab ? `<b>${l}</b>` : `<a href="#/stats/${k}">${l}</a>`).join("")}</div>`;
+  return `<div class="filters subtabs">${tabs.map(([k, l]) => k === tab ? `<b>${l}</b>` : `<a href="#/stats/${k}">${l}</a>`).join("")}<a href="#/review">🏆 Year in review</a></div>`;
 }
 
 pages.stats = function (tab, minArg) {

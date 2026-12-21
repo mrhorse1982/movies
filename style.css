@@ -248,3 +248,22 @@ details[open] .chev{transform:rotate(180deg)}
 .sqgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:18px;margin-top:16px}
 .sqsoon .poster{width:100%}
 .sqsoon small{display:block;margin-top:6px;color:var(--muted);font-size:12px;line-height:1.35}
+
+/* Tables scroll sideways on narrow screens instead of being cut off */
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.review-btn{margin-top:16px}
+.review-hero .hero-tiles{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.memoriam details summary{list-style:none;display:inline-block}
+.memoriam details summary::-webkit-details-marker{display:none}
+.memoriam details[open] summary{display:none}
+@media(max-width:760px){
+  th,td{padding:8px 6px;font-size:13px}
+  table.wide{min-width:560px}
+  table.diary th:nth-child(1),table.diary td:nth-child(1){width:58px;white-space:normal}
+  table.diary th:nth-child(3),table.diary td:nth-child(3){width:32%}
+  table.diary th:nth-child(4),table.diary td:nth-child(4){width:74px}
+  table.diary td{overflow-wrap:anywhere}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .review-hero .hero-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tile{padding:12px 14px}
+}
