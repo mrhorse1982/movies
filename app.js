@@ -79,7 +79,7 @@ function table(cols, rows, opts = {}) {
     el.querySelector(".more").onclick = () => { shown += 500; draw(); };
     draw();
   });
-  return `<div id="${id}"><table class="${opts.cls || ""}"><thead><tr>${cols.map(c => `<th class="${c.n ? "n" : ""}">${c.t}</th>`).join("")}</tr></thead><tbody></tbody></table><button class="more"></button></div>`;
+  return `<div id="${id}" class="tblwrap"><table class="${opts.cls || ""}${cols.length > 4 ? " wide" : ""}"><thead><tr>${cols.map(c => `<th class="${c.n ? "n" : ""}">${c.t}</th>`).join("")}</tr></thead><tbody></tbody></table><button class="more"></button></div>`;
 }
 const filmCols = [
   { t: "Film", v: r => F[r].t.toLowerCase(), h: r => filmLink(r) },
@@ -154,7 +154,8 @@ const pages = {
     return `<section class="hero">
       <div class="hero-text"><span class="eyebrow">Letterboxd diary · since ${fmtDate(DIARY[0].d)}</span>
       <h1 class="display">Carl's Film Diary</h1>
-      <p>${DIARY.length.toLocaleString()} viewings, ${Object.keys(F).length.toLocaleString()} films and ${Object.keys(ACT).length.toLocaleString()} actors, all cross-linked. Last watched <a href="#/film/${DIARY[DIARY.length-1].m}">${esc(F[DIARY[DIARY.length-1].m].t)}</a> on ${fmtDate(DIARY[DIARY.length-1].d)}.</p></div>
+      <p>${DIARY.length.toLocaleString()} viewings, ${Object.keys(F).length.toLocaleString()} films and ${Object.keys(ACT).length.toLocaleString()} actors, all cross-linked. Last watched <a href="#/film/${DIARY[DIARY.length-1].m}">${esc(F[DIARY[DIARY.length-1].m].t)}</a> on ${fmtDate(DIARY[DIARY.length-1].d)}.</p>
+      <a class="btn review-btn" href="#/review/${thisYear}">🏆 ${thisYear} in review →</a></div>
       <div class="tiles hero-tiles">
         ${tile(DIARY.length.toLocaleString(), "Diary entries", "🎬")}
         ${tile(Object.keys(F).length.toLocaleString(), "Different films", "🎞️")}
@@ -191,7 +192,7 @@ const pages = {
     const label = kind === "rewatch" ? " · rewatches" : kind === "first" ? " · first watches" : "";
     return `<h1>Diary ${esc(year)}</h1><div class="filters">${ys.map(y => y === year ? `<b>${y}</b>` : `<a href="#/diary/${y}${sfx}">${y}</a>`).join("")}</div>
       <div class="filters">${kinds.map(([k, t, n]) => k === kind ? `<b>${t} (${n})</b>` : `<a href="#/diary/${year}${k ? "/" + k : ""}">${t} (${n})</a>`).join("")}</div>
-      <p class="muted">${rows.length} entries${label} · average rating ${r2(avg(rated))}${kind ? "" : ` · ${nRw} rewatches`}</p>
+      <p class="muted">${rows.length} entries${label} · average rating ${r2(avg(rated))}${kind ? "" : ` · ${nRw} rewatches`} · <a href="#/review/${year}">🏆 ${esc(year)} in review →</a></p>
       ${table([
         { t: "Date", v: i => DIARY[i].d, h: i => fmtDate(DIARY[i].d) },
         { t: "Film", v: i => F[DIARY[i].m]?.t.toLowerCase(), h: i => filmLink(DIARY[i].m) + (DIARY[i].rw ? '<span class="pill rw">🔁 rewatch</span>' : "") + (DIARY[i].c ? '<span class="pill cin">🎟️ cinema</span>' : "") },
