@@ -16,14 +16,14 @@ const filmRow = (id, val, sub) => ({ thumb: filmThumb(id), name: filmLink(id), v
 const panel = (title, body, extra = "") => `<div class="panel"><h2>${title}${extra}</h2>${body}</div>`;
 
 function statsNav(tab, min) {
-  const tabs = [["overview", "Overview"], ["directors", "Directors"], ["actors", "Actors"], ["films", "Films"]];
-  return `<div class="filters subtabs">${tabs.map(([k, l]) => k === tab ? `<b>${l}</b>` : `<a href="#/stats/${k}">${l}</a>`).join("")}<a href="#/review">🏆 Year in review</a></div>`;
+  const tabs = [["overview", "Overview"], ["directors", "Directors"], ["actors", "Actors"], ["films", "Films"], ["genres", "Genres & time"]];
+  return `<div class="filters subtabs">${tabs.map(([k, l]) => k === tab ? `<b>${l}</b>` : `<a href="#/stats/${k}">${l}</a>`).join("")}<a href="#/review">🏆 Year in review</a><a href="#/rewatch">🎲 Rewatch ideas</a></div>`;
 }
 
 pages.stats = function (tab, minArg) {
   tab ||= "overview";
   const people = (kind, dflt) => () => peopleViewNav(kind, minArg) + (minArg === "year" ? statsPeopleByYear(kind) : statsPeople(kind, +minArg || dflt));
-  const body = { overview: statsOverview, directors: people("directors", 3), actors: people("actors", 5), films: statsFilms }[tab];
+  const body = { overview: statsOverview, directors: people("directors", 3), actors: people("actors", 5), films: statsFilms, genres: () => statsGenres(minArg) }[tab];
   if (!body) return notFound();
   return `<h1>Stats</h1>${statsNav(tab)}${body()}`;
 };
@@ -61,6 +61,7 @@ function statsOverview() {
       ${tile(r2(avg(first.filter(d => d.r != null).map(d => d.r))) + " / " + r2(avg(rw.filter(d => d.r != null).map(d => d.r))), "Avg rating: first watch / rewatch")}
       ${tile((DIARY.length / (span / 7)).toFixed(1), "Films per week on average")}
       ${tile(`${YEARCOUNT[cur]} <small class="muted">(${(YEARCOUNT[cur] / curDays * 7).toFixed(1)}/wk)</small>`, `Watched in ${cur} so far`, "📅")}
+      ${tile(`<a href="#/stats/genres">${fmtHours(hoursOf(DIARY))}</a>`, "Time spent watching", "⏱️")}
       ${tile(uniqDays.length.toLocaleString(), `Days with a film (${pct(uniqDays.length, span)} of days)`)}
       ${tile(`${best} days`, `Longest daily streak, ended ${fmtDate(bestEnd)}`, "🔥")}
       ${tile(`<a href="#/diary/${busiest[0].slice(0, 4)}">${fmtDate(busiest[0])}</a>`, `Busiest day · ${busiest[1]} films`)}
