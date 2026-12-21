@@ -30,6 +30,7 @@ def get(path, **params):
     return None
 
 def norm(s):
+    s = re.sub(r"['\u2018\u2019\u02bc`]", "", str(s))  # O’Hara (workbook) == O'Hara (TMDB)
     s = unicodedata.normalize("NFKD", str(s)).encode("ascii", "ignore").decode().lower()
     return re.sub(r"[^a-z0-9]+", " ", s).strip()
 
