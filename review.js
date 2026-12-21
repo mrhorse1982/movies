@@ -52,6 +52,8 @@ pages.review = function (year) {
   const repeat = films.filter(m => v.filter(d => d.m === m).length > 1)
     .sort((a, b) => v.filter(d => d.m === b).length - v.filter(d => d.m === a).length);
 
+  const gc = {}; v.forEach(d => (F[d.m].g || []).forEach(g => gc[g] = (gc[g] || 0) + 1));
+  const topGenres = Object.entries(gc).sort((a, b) => b[1] - a[1]).slice(0, 10);
   // Franchises
   const fr = Object.entries(S.franchises).map(([n, ids]) => [n, v.filter(d => ids.includes(d.m)).length]).filter(e => e[1] > 0)
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 10);
@@ -75,6 +77,7 @@ pages.review = function (year) {
         ${tile(firsts.length, "First watches", "✨")}
         ${tile(rws.length, `Rewatches (${pct(rws.length, v.length)})`, "🔁")}
         ${tile(rs.filter(r => r === 5).length, "Five-star ratings", "🏆")}
+        ${tile(fmtHours(hoursOf(v)), `Time watching (${(hoursOf(v) / 24).toFixed(1)} days)`, "⏱️")}
         ${tile(newDirs.size, "Directors new to the diary", "🎥")}
         ${tile(nActors.toLocaleString(), "Different actors", "🎭")}
         ${tile(`${busiest[1]}`, `Busiest day: ${fmtDate(busiest[0])}`, "📅")}
@@ -87,6 +90,7 @@ pages.review = function (year) {
     ${topRw.length ? `<h2 class="section">Favourite rewatches</h2>${shelf(topRw, d => fmtDate(d.d))}` : ""}
     ${fotm.length ? `<h2 class="section">Film of the month <small class="muted">highest-rated first watch</small></h2>${shelf(fotm, d => MONTHS[+d.d.slice(5, 7) - 1])}` : ""}
     ${cinema.length ? `<h2 class="section">At the cinema</h2>${shelf(cinema, d => "🎟️ " + fmtDate(d.d))}` : ""}
+    <h2 class="section">Calendar</h2>${calendar(year)}
     <div class="cols">
       <div class="panel"><h2>Films per month</h2>${bars(MON, byMonth)}</div>
       <div class="panel"><h2>Ratings given</h2>${bars(RATINGS, RATINGS.map(r => rs.filter(x => x === r).length), starLabel)}</div>
@@ -98,6 +102,9 @@ pages.review = function (year) {
     <div class="cols">
       <div class="panel"><h2>Release decades</h2>${bars(decs, decs.map(dc => v.filter(d => Math.floor(F[d.m].y / 10) * 10 === dc).length), d => `${String(d).slice(2)}s`)}
         <p class="note">Oldest: ${filmLink(byRel[0])} &nbsp; Newest: ${filmLink(byRel[byRel.length - 1])}</p></div>
+      <div class="panel"><h2>Top genres</h2>${rankList(topGenres.map(([g, n]) => ({ name: `<a href="#/stats/genres/${encodeURIComponent(g)}">${esc(g)}</a>`, val: n, sub: `avg rating ${r2(avg(v.filter(d => d.r != null && (F[d.m].g || []).includes(g)).map(d => d.r)))}` })))}</div>
+    </div>
+    <div class="cols">
       <div class="panel"><h2>Franchises</h2>${rankList(fr.map(([n, c]) => ({ thumb: filmThumb(S.franchises[n][0]), name: `<a href="#/franchise/${fran(n)}">${esc(n)}</a>`, val: c, sub: `${c} viewing${c > 1 ? "s" : ""} this year` })), "No franchise films this year.")}</div>
     </div>
     ${repeat.length ? `<div class="panel" style="margin-top:20px"><h2>Watched more than once this year</h2>${rankList(repeat.slice(0, 10).map(m => filmRow(m, v.filter(d => d.m === m).length + "×", "")))}</div>` : ""}

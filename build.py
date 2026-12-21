@@ -164,6 +164,13 @@ if os.path.exists(IMG):
     for pid, path in images.get("people", {}).items():
         if pid in people:
             people[pid]["img"] = path
+# Running time (minutes) and genres from TMDB (fetched separately by fetch_details.py)
+DET = os.path.join(os.path.dirname(OUT), "details.json")
+if os.path.exists(DET):
+    for mid, v in json.load(open(DET, encoding="utf-8")).items():
+        if mid in films:
+            if v.get("rt"): films[mid]["rt"] = v["rt"]
+            if v.get("g"): films[mid]["g"] = v["g"]
 # Posters kept in the repo (titles TMDB does not have): img/posters/<Movie ID>.jpg
 PDIR = os.path.join(os.path.dirname(os.path.dirname(OUT)), "img", "posters")
 if os.path.isdir(PDIR):
