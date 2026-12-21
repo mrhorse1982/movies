@@ -217,7 +217,7 @@ const pages = {
         ${f.cin ? '<p><span class="pill cin big">🎟️ Seen at the cinema</span></p>' : ""}
         <p class="byline">Directed by ${f.dir.map(personLink).join(", ") || '<span class="muted">not credited</span>'}</p>
         <div class="bigstars">${stars(st.avg != null ? Math.round(st.avg * 2) / 2 : null)} <span class="muted">${st.avg != null ? `your rating${st.views > 1 ? " (average)" : ""}` : "not rated"}</span></div>
-        <div class="tiles">${tile(st.views, "Times watched")}${tile(fmtDate(st.first), "First watched")}${tile(fmtDate(st.last), "Latest watch")}</div>
+        <div class="tiles">${tile(st.views, "Times watched")}${tile(fmtDate(st.first), views.some(v => v.d === st.first && v.rw) ? "First logged · seen before" : "First watched")}${tile(fmtDate(st.last), "Latest watch")}</div>
         ${REM_OF[id] ? REM_OF[id].map(r => `<p class="note">↺ ${esc(r.rel)}: ${filmLink(r.a)} → ${filmLink(r.b)}</p>`).join("") : ""}
         ${f.lb ? `<a class="btn" href="${esc(f.lb)}" target="_blank" rel="noopener">View on Letterboxd ↗</a>` : ""}
       </div></section>
@@ -225,6 +225,7 @@ const pages = {
         <div class="panel"><h2>Cast</h2>${f.cast.length ? `<div class="castlist">${f.cast.map(([p, role]) => personCard(p, esc(role))).join("")}</div>` : '<p class="muted">No cast recorded yet.</p>'}</div>
         <div class="panel"><h2>Your viewings</h2><table><tbody>${views.map(v => `<tr><td>${fmtDate(v.d)}</td><td>${stars(v.r)}</td><td>${v.rw ? '<span class="pill">rewatch</span>' : ""}${v.c ? '<span class="pill cin">🎟️ cinema</span>' : ""}</td></tr>`).join("")}</tbody></table>
         ${f.cin && !views.some(v => v.c) ? '<p class="note">🎟️ Seen at the cinema before the diary began.</p>' : ""}
+        ${views.some(v => v.d === st.first && v.rw) ? '<p class="note">🔁 First logged as a rewatch: seen before the diary began.</p>' : ""}
         ${FRAN_OF[id] ? FRAN_OF[id].map(n => `<h2><a href="#/franchise/${fran(n)}">${esc(n)} series</a><a class="more-link" href="#/franchise/${fran(n)}">Franchise page →</a></h2><div class="shelf small">${S.franchises[n].map(m => poster(m)).join("")}</div>`).join("") : ""}</div>
       </div>`;
   },
