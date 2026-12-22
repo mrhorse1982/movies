@@ -64,6 +64,9 @@ for cid, c in colls.items():
             name = name.removesuffix(suf)
         series.append({"n": name, "c": cid, "o": order, "m": missing})
 series.sort(key=lambda s: s["n"].lower())
-json.dump({"built": today, "series": series}, open(D("sequels.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+# Franchises where no film belongs to a TMDB series, so the site can't say whether they're complete.
+in_series = {m for i, m in mine.items() if cache.get(str(i))}
+nolist = [n for n, ids in site["franchises"].items() if not in_series & set(ids)]
+json.dump({"built": today, "nolist": nolist, "series": series}, open(D("sequels.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 rel = sum(1 for s in series for m in s["m"] if not m["up"])
 print(f"{len(series)} series, {rel} released films not seen, {sum(len(s['m']) for s in series) - rel} upcoming")

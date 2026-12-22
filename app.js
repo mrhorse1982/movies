@@ -377,7 +377,7 @@ const pages = {
     ], S.remakes, { sort: 0 })}`;
   },
 };
-const franchiseTabs = cur => `<div class="filters subtabs">${[["mine", "Your franchises", "#/franchises"], ["seq", "Sequels to watch", "#/sequels"]].map(([k, l, h]) => k === cur ? `<b>${l}</b>` : `<a href="${h}">${l}</a>`).join("")}</div>`;
+const franchiseTabs = cur => `<div class="filters subtabs">${[["mine", "Your franchises", "#/franchises"], ["rank", "Ranking", "#/ranking"], ["seq", "Sequels to watch", "#/sequels"]].map(([k, l, h]) => k === cur ? `<b>${l}</b>` : `<a href="${h}">${l}</a>`).join("")}</div>`;
 function bars(labels, vals, lab = l => l) {
   const mx = Math.max(1, ...vals);
   return `<div class="bars">${vals.map(v => `<div style="height:${v / mx * 100}%"><span>${v || ""}</span></div>`).join("")}</div><div class="barlabels">${labels.map(l => `<span>${lab(l)}</span>`).join("")}</div>`;
