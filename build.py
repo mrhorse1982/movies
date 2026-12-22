@@ -153,6 +153,12 @@ used = set()
 for f in films.values():
     used.update(f["dir"]); used.update(c[0] for c in f["cast"])
 people = {k: v for k, v in people.items() if k in used}
+# The workbook tells namesakes apart with a label, e.g. "Tom Holland (filmmaker)" or "John Lawrence (1931–1992)".
+# Hide it on the site; people stay separate by Person ID.
+for p in people.values():
+    full, p["n"] = p["n"], re.sub(r"\s*\([^()]*\)\s*$", "", p["n"]) or p["n"]
+    if full != p["n"] and p.get("x", {}).get("src"):
+        p["x"]["src"] = p["x"]["src"].replace(full, p["n"])  # source notes can quote the labelled name
 
 # TMDB image paths (fetched separately by fetch_images.py; no key stored)
 IMG = os.path.join(os.path.dirname(OUT), "images.json")
