@@ -155,7 +155,8 @@ const pages = {
       <div class="hero-text"><span class="eyebrow">Letterboxd diary · since ${fmtDate(DIARY[0].d)}</span>
       <h1 class="display">Carl's Film Diary</h1>
       <p>${DIARY.length.toLocaleString()} viewings, ${Object.keys(F).length.toLocaleString()} films and ${Object.keys(ACT).length.toLocaleString()} actors, all cross-linked. Last watched <a href="#/film/${DIARY[DIARY.length-1].m}">${esc(F[DIARY[DIARY.length-1].m].t)}</a> on ${fmtDate(DIARY[DIARY.length-1].d)}.</p>
-      <a class="btn review-btn" href="#/review/${thisYear}">🏆 ${thisYear} in review →</a></div>
+      <a class="btn review-btn" href="#/review/${thisYear}">🏆 ${thisYear} in review →</a>
+      <a class="btn review-btn ghost" href="#/milestones">🏁 ${(ms => `${ms.left.toLocaleString()} to go until ${ms.next.toLocaleString()}`)(milestoneProgress(DIARY, 1000))} →</a></div>
       <div class="tiles hero-tiles">
         ${tile(DIARY.length.toLocaleString(), "Diary entries", "🎬")}
         ${tile(Object.keys(F).length.toLocaleString(), "Different films", "🎞️")}
@@ -225,7 +226,7 @@ const pages = {
       </div></section>
       <div class="cols">
         <div class="panel"><h2>Cast</h2>${f.cast.length ? `<div class="castlist">${f.cast.map(([p, role]) => personCard(p, esc(role))).join("")}</div>` : '<p class="muted">No cast recorded yet.</p>'}</div>
-        <div class="panel"><h2>Your viewings</h2><table><tbody>${views.map(v => `<tr><td>${fmtDate(v.d)}</td><td>${stars(v.r)}</td><td>${v.rw ? '<span class="pill">rewatch</span>' : ""}${v.c ? '<span class="pill cin">🎟️ cinema</span>' : ""}</td></tr>`).join("")}</tbody></table>
+        <div class="panel"><h2>Your viewings</h2><table><tbody>${views.map((v, k) => `<tr><td>${fmtDate(v.d)}</td><td>${stars(v.r)}</td><td>${v.rw ? '<span class="pill">rewatch</span>' : ""}${v.c ? '<span class="pill cin">🎟️ cinema</span>' : ""}${milestonePill(f.v[k])}</td></tr>`).join("")}</tbody></table>
         ${f.cin && !views.some(v => v.c) ? '<p class="note">🎟️ Seen at the cinema before the diary began.</p>' : ""}
         ${views.some(v => v.d === st.first && v.rw) ? '<p class="note">🔁 First logged as a rewatch: seen before the diary began.</p>' : ""}
         ${FRAN_OF[id] ? FRAN_OF[id].map(n => `<h2><a href="#/franchise/${fran(n)}">${esc(n)} series</a><a class="more-link" href="#/franchise/${fran(n)}">Franchise page →</a></h2><div class="shelf small">${S.franchises[n].map(m => poster(m)).join("")}</div>`).join("") : ""}</div>
