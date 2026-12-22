@@ -1,9 +1,10 @@
 "use strict";
-// Milestones: #/milestones/<viewings|films|rewatches>. Everything is worked out in the browser from site.json.
+// Milestones: #/milestones/<viewings|first|films|rewatches>. Everything is worked out in the browser from site.json.
 // The diary is in the order the films were logged, so the Nth entry is the Nth viewing.
 const ordinal = n => { const t = n % 100, u = n % 10; return n.toLocaleString() + (t > 10 && t < 14 ? "th" : u === 1 ? "st" : u === 2 ? "nd" : u === 3 ? "rd" : "th"); };
 const MILESTONE_KINDS = {
   viewings: { tab: "All viewings", one: "viewing", many: "viewings", list: () => DIARY },
+  first: { tab: "✨ First-time watches", one: "first-time watch", many: "first-time watches", list: () => DIARY.filter(d => !d.rw) },
   films: { tab: "Different films", one: "different film", many: "different films", list: () => { const s = new Set(); return DIARY.filter(d => !s.has(d.m) && s.add(d.m)); } },
   rewatches: { tab: "🔁 Rewatches", one: "rewatch", many: "rewatches", list: () => DIARY.filter(d => d.rw) },
 };
