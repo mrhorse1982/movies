@@ -302,12 +302,14 @@ const pages = {
         { t: "Films seen", n: 1, v: r => map[r].length, h: r => map[r].length },
       ], ids, { sort: 2, desc: 1 })}`;
   },
-  franchises(sortKey) {
+  franchises(sortKey, size) {
     const noThe = n => n.replace(/^(the|a)\s+/i, "");
     sortKey ||= "films";
     const names = Object.keys(S.franchises), fs = n => franchiseStats(n);
     const sorters = { films: (a, b) => fs(b).films - fs(a).films || noThe(a).localeCompare(noThe(b)), rating: (a, b) => (fs(b).avg ?? -1) - (fs(a).avg ?? -1), views: (a, b) => fs(b).views - fs(a).views, az: (a, b) => noThe(a).localeCompare(noThe(b)) };
-    const sorted = names.slice().sort(sorters[sortKey] || sorters.films);
+    const sizes = { all: ["All", () => true], small: ["Fewer than 3 films", n => fs(n).films < 3], big: ["3 or more films", n => fs(n).films >= 3] };
+    if (!sizes[size]) size = "all";
+    const sorted = names.filter(sizes[size][1]).sort(sorters[sortKey] || sorters.films);
     const allIds = [...new Set(names.flatMap(n => S.franchises[n]))];
     const rated = names.filter(n => fs(n).films >= 3 && fs(n).avg != null);
     const best = rated.slice().sort((a, b) => fs(b).avg - fs(a).avg)[0], worst = rated.slice().sort((a, b) => fs(a).avg - fs(b).avg)[0];
@@ -319,7 +321,8 @@ const pages = {
       ${best ? tile(`<a href="#/franchise/${fran(best)}">${esc(best)}</a>`, `Best rated (3+ films) · ${r2(fs(best).avg)}`, "🏆") : ""}
       ${worst ? tile(`<a href="#/franchise/${fran(worst)}">${esc(worst)}</a>`, `Lowest rated (3+ films) · ${r2(fs(worst).avg)}`) : ""}
       ${tile(`<a href="#/franchise/${fran(most)}">${esc(most)}</a>`, `Most viewings · ${fs(most).views}`, "🔁")}</div>
-    <div class="filters">${Object.entries(labels).map(([k, l]) => k === sortKey ? `<b>${l}</b>` : `<a href="#/franchises/${k}">${l}</a>`).join("")}</div>
+    <div class="filters">${Object.entries(sizes).map(([k, [l, ok]]) => { const t = `${l} (${names.filter(ok).length})`; return k === size ? `<b>${t}</b>` : `<a href="#/franchises/${sortKey}/${k}">${t}</a>`; }).join("")}</div>
+    <div class="filters">${Object.entries(labels).map(([k, l]) => k === sortKey ? `<b>${l}</b>` : `<a href="#/franchises/${k}/${size}">${l}</a>`).join("")}</div>
     <div class="fgrid">${sorted.map(n => { const f = fs(n), ids = S.franchises[n];
       return `<a class="fcard" href="#/franchise/${fran(n)}"><div class="fstack">${ids.slice(0, 4).map((m, i) => `<span style="--i:${i}">${F[m].img ? `<img loading="lazy" alt="" src="${isrc(F[m].img, "w185")}">` : `<em style="--h:${hash(F[m].t + F[m].y) % 360}">${esc(F[m].t)}</em>`}</span>`).join("")}</div>
         <div class="finfo"><b>${esc(n)}</b><small>${f.films} films · ${f.views} viewings · ${f.span}</small><span>${stars(f.avg != null ? Math.round(f.avg * 2) / 2 : null)} <small>${r2(f.avg)}</small></span></div></a>`; }).join("")}</div>`;
