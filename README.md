@@ -10,7 +10,7 @@ python3 build.py path/to/Movies_Top_20.xlsx
 TMDB_KEY_FILE=~/.secrets/tmdb_key python3 fetch_images.py   # only looks up new films; key file is never committed
 TMDB_KEY_FILE=~/.secrets/tmdb_key python3 fetch_details.py  # running times and genres for new films (data/details.json)
 python3 build.py path/to/Movies_Top_20.xlsx                   # merge the new image paths, running times and genres
-TMDB_KEY_FILE=~/.secrets/tmdb_key python3 find_sequels.py    # refresh the Sequels to watch page
+TMDB_KEY_FILE=~/.secrets/tmdb_key python3 find_sequels.py    # refresh the Sequels to watch and franchise Ranking pages
 git add data/ && git commit -m "Refresh data" && git push
 ```
 
