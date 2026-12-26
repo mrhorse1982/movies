@@ -9,9 +9,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="menu.css">
 <link rel="stylesheet" href="connect.css">
 <link rel="stylesheet" href="quiz.css">
 <script defer src="data.js"></script>
+<script defer src="menu.js"></script>
 <script defer src="app.js"></script>
 <script defer src="stats.js"></script>
 <script defer src="sequels.js"></script>
@@ -27,24 +29,58 @@
 <body>
 <header>
   <a class="brand" href="#/">Carl's Film Stats</a>
-  <nav>
-    <a href="#/diary"><span class="ti">📅</span> Diary</a>
-    <a href="#/films"><span class="ti">🎬</span> Films</a>
-    <a href="#/actors"><span class="ti">🎭</span> Actors</a>
-    <a href="#/directors"><span class="ti">🎥</span> Directors</a>
-    <a href="#/deceased"><span class="ti">🕯️</span> In memoriam</a>
-    <a href="#/franchises"><span class="ti">🔗</span> Franchises</a>
-    <a href="#/remakes"><span class="ti">🔁</span> Remakes</a>
-    <a href="#/oscars"><span class="ti">🏆</span> Oscars</a>
-    <a href="#/degrees"><span class="ti">🥓</span> Six Degrees</a>
-    <a href="#/quiz"><span class="ti">❓</span> Quiz</a>
-    <a href="#/stats"><span class="ti">📊</span> Stats</a>
+  <nav id="menu" aria-label="Pages">
+    <section>
+      <button type="button" aria-expanded="false">Watching</button>
+      <div>
+        <a href="#/diary"><span class="ti">📅</span> Diary</a>
+        <a href="#/films"><span class="ti">🎬</span> Films</a>
+        <a href="#/review"><span class="ti">🏆</span> Year in review</a>
+        <a href="#/milestones"><span class="ti">🏁</span> Milestones</a>
+      </div>
+    </section>
+    <section>
+      <button type="button" aria-expanded="false">People</button>
+      <div>
+        <a href="#/actors"><span class="ti">🎭</span> Actors</a>
+        <a href="#/directors"><span class="ti">🎥</span> Directors</a>
+        <a href="#/deceased"><span class="ti">🕯️</span> In memoriam</a>
+        <a href="#/degrees"><span class="ti">🥓</span> Six Degrees</a>
+      </div>
+    </section>
+    <section>
+      <button type="button" aria-expanded="false">Collections</button>
+      <div>
+        <a href="#/franchises"><span class="ti">🔗</span> Franchises</a>
+        <a href="#/sequels"><span class="ti">⏭️</span> Sequels to watch</a>
+        <a href="#/remakes"><span class="ti">🔁</span> Remakes</a>
+        <a href="#/oscars"><span class="ti">🏆</span> Oscars</a>
+      </div>
+    </section>
+    <section>
+      <button type="button" aria-expanded="false">Stats &amp; fun</button>
+      <div>
+        <a href="#/stats"><span class="ti">📊</span> Stats</a>
+        <a href="#/quiz"><span class="ti">❓</span> Quiz</a>
+        <a href="#/rewatch"><span class="ti">🎲</span> Rewatch ideas</a>
+        <a href="#/day"><span class="ti">🎂</span> On this day</a>
+      </div>
+    </section>
   </nav>
+  <button type="button" class="find" aria-label="Search" aria-expanded="false">🔍</button>
   <div class="search">
     <input id="q" type="search" placeholder="Search films and people…" autocomplete="off">
     <div id="results"></div>
   </div>
+  <div class="scrim"></div>
 </header>
+<nav class="tabbar" aria-label="Main pages">
+  <a href="#/"><i>🏠</i>Home</a>
+  <a href="#/diary"><i>📅</i>Diary</a>
+  <a href="#/films"><i>🎬</i>Films</a>
+  <a href="#/actors"><i>🎭</i>Actors</a>
+  <button type="button" aria-expanded="false" aria-controls="menu"><i>☰</i>More</button>
+</nav>
 <main id="app"><p class="muted">Loading…</p></main>
 <footer id="foot"></footer>
 <div class="home-link" style="text-align:center;padding:28px 16px 40px;clear:both"><a href="/" style="display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:999px;background:#17161f;color:#ecebf0;border:1px solid #3a3746;text-decoration:none;font:600 15px/1.2 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;box-shadow:0 4px 14px #0003"><span aria-hidden="true">🏠</span> Back to Carl's Stats</a></div>

@@ -466,7 +466,7 @@ function route() {
   const h = $("#app h1");
   NAV.title = r === "home" ? "Home" : (h ? h.textContent.trim() : "previous page");
   if (r !== "home" || st.depth > 0) $("#app").insertAdjacentHTML("afterbegin", backButton(st));
-  document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#/" + r));
+  markMenu(r);
   DRAWN = location.hash;
   document.title = (r === "home" ? "" : (h ? h.textContent + " · " : "")) + "Carl's Film Stats";
   if (!$("#morewait")) afterRender(r);
