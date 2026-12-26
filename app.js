@@ -3,6 +3,12 @@ let OVERALL, YEARCOUNT = {}, S, F, P, DIARY, ACT = {}, DIR = {}, FILMSTATS = {},
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+// Birth date of anyone, living or deceased; "1964" when only the year is known
+const bornOf = p => P[p].x ? P[p].x.born : P[p].b;
+// Current age of a living person; null when only the year is known, or their death may not be logged yet
+const ageNow = p => { const b = P[p].b; if (P[p].x || P[p].bx || !b || b.length < 10) return null;
+  const n = new Date(), a = n.getFullYear() - +b.slice(0, 4) - (n.getMonth() + 1 < +b.slice(5, 7) || (n.getMonth() + 1 === +b.slice(5, 7) && n.getDate() < +b.slice(8)) ? 1 : 0);
+  return a <= 100 ? a : null; };
 const fmtDate = s => { if (!s) return ""; const p = s.split("-"); if (p.length < 3) return p[0]; return `${+p[2]} ${MON[p[1]-1]} ${p[0]}`; };
 const stars = r => r == null ? '<span class="muted">–</span>' : `<span class="stars" title="${r}">${"★".repeat(Math.floor(r))}${r % 1 ? "½" : ""}</span>`;
 const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
@@ -92,6 +98,7 @@ const filmCols = [
 const peopleCols = (map, label) => [
   { t: "Name", v: r => P[r].n.toLowerCase(), h: r => personLink(r) },
   { t: label, n: 1, v: r => map[r].length, h: r => map[r].length },
+  { t: "Born", n: 1, v: r => bornOf(r), h: r => fmtDate(bornOf(r)) },
   { t: "Diary views", n: 1, v: r => personStats(map[r]).views, h: r => personStats(map[r]).views },
   { t: "Avg rating", n: 1, v: r => personStats(map[r]).avg, h: r => r2(personStats(map[r]).avg) },
 ];
@@ -254,7 +261,7 @@ const pages = {
     const collab = (title, list, what) => list.length ? `<div><h2>${title}</h2><div class="pgrid">${list.map(([q, n]) => personCard(q, `${n} ${what} together`)).join("")}</div></div>` : "";
     
     return `<section class="person-hero">${avatar(id, true)}<div><span class="eyebrow">${[a.length && "Actor", d.length && "Director"].filter(Boolean).join(" · ")}</span>
-      <h1 class="display${x ? " dead" : ""}">${esc(p.n)}${x ? " †" : ""}</h1></div></section>
+      <h1 class="display${x ? " dead" : ""}">${esc(p.n)}${x ? " †" : ""}</h1>${!x && p.b ? `<p class="byline">Born ${fmtDate(p.b)}${ageNow(id) != null ? ` · age ${ageNow(id)}` : ""}</p>` : ""}</div></section>
       ${x ? `<div class="memo">${x.born ? `Born ${fmtDate(x.born)}<br>` : ""}Died ${fmtDate(x.died)}${x.age != null ? `, aged ${x.age}` : ""}${x.cause ? `<br>Cause of death: ${esc(x.cause)}` : ""}${x.src ? `<br><small class="muted">Source: ${esc(x.src)}</small>` : ""}</div>` : ""}
       <div class="tiles">
         <div class="tile"><b>${st.films}</b><span>Films seen</span></div>
