@@ -187,7 +187,7 @@ function oscVersus(show) {
       return { id: x.id, m, won: x.bestWon, r: a == null ? null : Math.round(a * 2) / 2 }; }); // compare the stars shown on the page
     const rated = list.filter(x => x.r != null).sort((a, b) => b.r - a.r || OSC.films[a.id].t.localeCompare(OSC.films[b.id].t));
     rated.forEach(x => { x.place = rated.findIndex(o => o.r === x.r) + 1; x.tied = rated.filter(o => o.r === x.r).length > 1; });
-    const win = list.find(x => x.won), top = rated.filter(x => x.place === 1), tie = win.r != null && top.length > 1;
+    const win = list.find(x => x.won), top = rated.filter(x => x.place === 1), tie = top.length > 1;
     const mine = tie && top.find(x => x.id === picks[y.key]);
     if (mine) {
       top.forEach(x => { x.place = 2; x.tied = top.length > 2; }); mine.place = 1; mine.tied = false; mine.mine = true;
@@ -195,17 +195,17 @@ function oscVersus(show) {
     }
     if (tie) top.forEach(x => x.choose = true);
     const v = win.r == null || rated.length < 2 ? "na" : win.place > 1 ? "no" : win.tied ? "joint" : "yes";
-    return { y, list, rated, v, tie, mine, why: v !== "na" ? "" : !win.m ? "Winner not seen" : win.r == null ? "Winner not rated" : "No other nominee rated" };
+    return { y, list, rated, v, tie, mine, why: v !== "na" ? "" : !win.m ? "Winner not seen" : win.r == null ? "Winner not rated" : "Only the winner rated" };
   });
   const open = years.filter(x => x.tie && !x.mine).length;
-  const of = v => years.filter(x => x.v === v), known = years.filter(x => x.v !== "na");
+  const of = v => years.filter(x => x.v === v), known = years.filter(x => x.rated.length);
   const pill = (k, l, n) => k === show ? `<b>${l} (${n})</b>` : `<a href="#/oscars/vs${k === "all" ? "" : "/" + k}">${l} (${n})</a>`;
   const rest = (label, l) => l.length ? `<li class="off"><span>–</span><div>${label}: ${l.map(x => (x.won ? "🏆 " : "") + oscLink(x.id)).join(", ")}</div></li>` : "";
   const card = c => `<div class="panel os-vs"><h2><a href="#/oscars/${c.y.key}">${c.y.y}</a><span class="os-tag ${c.v}">${c.why || verdicts[c.v]}</span></h2><ul>
     ${c.rated.map(x => `<li class="${x.won ? "won" : ""}"><span>${x.place}${x.tied ? "=" : ""}</span><div>${x.won ? "🏆 " : ""}<a href="#/film/${x.m}">${esc(OSC.films[x.id].t)}</a>${x.mine ? "<small>⭐ Your winner</small>" : ""}</div>${x.choose ? `<button class="os-choose${x.mine ? " on" : ""}" data-y="${c.y.key}" data-id="${x.mine ? "" : x.id}">${x.mine ? "Undo" : "Choose"}</button>` : ""}${stars(x.r)}</li>`).join("")}
     ${rest("Seen, not rated", c.list.filter(x => x.m && x.r == null))}${rest("Not seen", c.list.filter(x => !x.m))}</ul></div>`;
   return `<h1>You vs the Academy</h1>${oscTabs("vs")}
-    <p class="muted">Each year's Best Picture nominees in the order you rated them. 🏆 is the film that won. Films you gave the same stars share a place.</p>
+    <p class="muted">Each year's Best Picture nominees in the order you rated them. 🏆 is the film that won. Films you gave the same stars share a place. Years where you haven't rated any nominee are only under Can't compare yet.</p>
     <div class="tiles">${tile(of("yes").length, "You agreed: the winner is your favourite", "✅")}${tile(of("joint").length, "Joint top: you rated the winner level with others", "🤝")}${tile(of("no").length, "You disagreed: you preferred another film", "❌")}</div>
     <div class="filters">${pill("all", "All", known.length)}${Object.entries(verdicts).map(([k, l]) => pill(k, l, of(k).length)).join("")}</div>
     ${open ? `<p class="muted">In ${plural(open, "year")} your top films are tied. Tap Choose to name your winner.</p>` : ""}
