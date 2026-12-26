@@ -392,3 +392,21 @@ html:has(.os-win[open]){overflow:hidden}
 .os-vs li small{color:var(--accent);font-weight:600}
 .os-save{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:14px 0;padding:12px 16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);font-size:13px;color:#c9ced6}
 .os-save span{flex:1 1 240px}.os-save .more{margin:0}.os-save pre{flex:1 1 100%;margin:0;white-space:pre-wrap;user-select:all}
+
+/* Goals for the year (home page) */
+.goals{margin-top:20px;padding:20px 22px 18px;border:1px solid rgba(255,255,255,.08);border-radius:22px;background:linear-gradient(130deg,rgba(255,180,58,.14),rgba(22,26,33,.9) 60%),var(--panel)}
+.goals h2.display{display:block;margin:2px 0;font-size:44px;font-weight:400;letter-spacing:1px;text-transform:none;color:#fff}
+.gl-sum{margin:0;color:#c9ced6;font-size:14px}
+.gl-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 34px;margin-top:14px}
+.gl-row{padding:13px 0;border-top:1px solid rgba(255,255,255,.07)}
+.gl-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px;font-weight:600}
+.gl-top a{color:var(--text)}.gl-top a:hover{color:var(--accent)}
+.gl-top b{font:400 26px/1 "Bebas Neue",Impact,sans-serif;letter-spacing:.5px;white-space:nowrap}
+.gl-top b small{font-size:18px;color:var(--muted)}
+.gl-bar{position:relative;height:12px;margin:9px 0 8px;border-radius:999px;background:rgba(255,255,255,.09)}
+.gl-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--accent2),var(--accent))}
+.gl-bar u{position:absolute;top:-4px;width:3px;height:20px;margin-left:-1px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px var(--panel)}
+.gl-state{font-size:13px;color:var(--muted)}
+.gl-ok{color:var(--green)}.gl-no{color:#ff8a7a}
+.gl-key{display:flex;align-items:center;gap:8px;margin:0;padding-top:12px;border-top:1px solid rgba(255,255,255,.07);font-size:12px;color:var(--muted)}
+.gl-key i{width:3px;height:14px;border-radius:2px;background:#fff}

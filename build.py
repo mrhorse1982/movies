@@ -185,6 +185,16 @@ if os.path.exists(IMG):
     for pid, path in images.get("people", {}).items():
         if pid in people:
             people[pid]["img"] = path
+# Best Picture winners ("bp"), for the goals on the home page. The year check matches oscars.js: TV ids can equal film ids.
+OSCARS = os.path.join(os.path.dirname(OUT), "oscars.json")
+if os.path.exists(OSCARS):
+    osc = json.load(open(OSCARS, encoding="utf-8"))
+    best = osc["cats"].index("Best Picture")
+    won = [osc["films"][i] for y in osc["years"] for a in y["a"] if a[0] == best and a[2] for i in a[1]]
+    won = {f["id"]: int(f["y"]) for f in won if f.get("id")}
+    for f in films.values():
+        if f.get("tm") in won and abs(int(f["y"]) - won[f["tm"]]) <= 2:
+            f["bp"] = 1
 # Running time (minutes) and genres from TMDB (fetched separately by fetch_details.py)
 DET = os.path.join(os.path.dirname(OUT), "details.json")
 if os.path.exists(DET):
