@@ -345,7 +345,8 @@ details[open] .chev{transform:rotate(180deg)}
 .os-scope,.os-row{scroll-margin-top:120px}
 .os-decades{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .os-decades .more{margin:0;padding:4px 11px;font-size:12px}
-.os-row .p-note{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.os-item{flex:0 0 140px;scroll-snap-align:start}.os-item .poster{width:100%}
+.os-item small{display:block;margin-top:8px;color:var(--muted);font-size:12.5px;line-height:1.4}
 @media(max-width:760px){.os-scope,.os-row{scroll-margin-top:230px}}
 .os-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;align-items:start}
 .os-cats h2{margin:16px 0 8px}

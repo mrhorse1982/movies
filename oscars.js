@@ -4,7 +4,8 @@
 // Data from data/oscars.json (fetch_oscars.py), loaded the first time it's needed. A nominee counts as seen when its
 // TMDB id is in the diary, so new viewings show up here without refreshing the Oscars data.
 let OSC = null, oscLoad = null;
-const loadOscars = () => oscLoad ||= fetch("data/oscars.json").then(r => r.json()).then(d => {
+const loadOscars = () => oscLoad ||= Promise.all(["oscars", "oscar_people"].map(n => fetch(`data/${n}.json`).then(r => r.json()))).then(([d, people]) => {
+  d.people = people; // nominee's IMDb id -> Person ID (link_oscar_people.py)
   const mine = {}; Object.entries(F).forEach(([m, f]) => { if (f.tm) mine[f.tm] = m; });
   // The year check stops a TV series in the diary matching an unrelated film with the same TMDB number.
   Object.values(d.films).forEach(f => { const m = mine[f.id]; if (m && Math.abs(F[m].y - f.y) <= 2) f.m = m; });
@@ -49,6 +50,9 @@ function oscPoster(x, note) {
 }
 const oscLink = id => { const f = OSC.films[id];
   return f.m ? `<a class="os-yes" href="#/film/${f.m}">${esc(f.t)}</a>` : `<a href="${oscUrl(id)}" target="_blank" rel="noopener">${esc(f.t)}</a>`; };
+// Nominees: a list of [name, IMDb id], linked when they have a page here, or plain text (a song title or a country).
+const oscWho = who => typeof who === "string" ? esc(who) : who.map(([n, nm]) => { const p = OSC.people[nm];
+  return P[p] ? `<a href="#/person/${p}"${P[p].x ? ' class="dead"' : ""}>${esc(n)}${P[p].x ? " †" : ""}</a>` : esc(n); }).join(", ");
 const oscBar = list => `<span class="os-bar"><i style="width:${list.length ? list.filter(oscSeen).length / list.length * 100 : 0}%"></i></span>`;
 // Seen films first, then the ones still to watch.
 function oscSplit(list, note) {
@@ -99,8 +103,9 @@ function oscAward(slug, who, seen) {
   const rows = base.map(r => ({ y: r.y, all: r.list, list: r.list.filter(keep[seen]) })).filter(r => r.list.length);
   const pills = (items, cur, href) => `<div class="filters">${items.map(([k, l]) => k === cur ? `<b>${l}</b>` : `<a href="${href(k)}">${l}</a>`).join("")}</div>`;
   const best = w.slug === "best-picture", special = w.name === OSC.cats[OSC.cats.length - 1];
+  const note = x => [x.won && !special ? "🏆 Won" : "", oscSeen(x) ? "" : "not seen"].filter(Boolean).join(" · ");
   // Best Picture is given to the producers; the film itself is what matters here, so leave their names out.
-  const note = x => [x.won && !special ? "🏆 Won" : "", best ? "" : esc(x.who.join(", ")), oscSeen(x) ? "" : "not seen"].filter(Boolean).join(" · ");
+  const item = x => best ? oscPoster(x, note(x)) : `<div class="os-item">${oscPoster(x, note(x))}<small>${x.who.map(oscWho).join(", ")}</small></div>`;
   const decades = [...new Set(rows.map(r => r.y.key.slice(0, 3)))];
   const all = oscAll(w), won = oscAll(w, true);
   const full = w.years.filter(r => r.list.every(oscSeen)).length;
@@ -111,7 +116,7 @@ function oscAward(slug, who, seen) {
     ${decades.length > 1 ? `<div class="os-decades"><span class="muted small">Jump to</span>${decades.map(d => `<button class="more" data-dec="${d}">${d}0s</button>`).join("")}</div>` : ""}
     ${rows.length ? rows.map((r, i) => `<section class="os-row"${rows[i - 1]?.y.key.slice(0, 3) !== r.y.key.slice(0, 3) ? ` id="osd${r.y.key.slice(0, 3)}"` : ""}>
       <h2 class="section"><a href="#/oscars/${r.y.key}">${r.y.y}</a><span class="more-link">${who === "won" ? "" : `seen ${oscCount(r.all)}`}</span></h2>
-      <div class="shelf">${r.list.map(x => oscPoster(x, note(x))).join("")}</div></section>`).join("") : '<p class="muted">No films match.</p>'}`;
+      <div class="shelf">${r.list.map(item).join("")}</div></section>`).join("") : '<p class="muted">No films match.</p>'}`;
 }
 
 function oscYear(y, scope) {
@@ -127,7 +132,7 @@ function oscYear(y, scope) {
     <div class="tiles">${tile(oscCount(y.list), "Nominated films seen", "🎬")}${tile(oscCount(pick("best")), "Best Picture nominees seen", "🏆")}${tile(oscCount(pick("won")), "Winning films seen")}</div>
     <h2 class="section">Award by award <button class="more os-jump">Seen / not seen ↓</button></h2><p class="muted">🏆 won · ✓ seen</p>
     <div class="os-cats">${cats.map(c => `<div class="panel"><h2>${esc(OSC.cats[c])}<a class="more-link" href="#/oscars/award/${OSC.awards.find(w => w.cats.includes(c)).slug}">Every year →</a></h2><ul>${y.a.filter(a => a[0] === c).map(([, ids, won, who]) =>
-      `<li class="${won ? "won" : ""}"><span>${won ? "🏆" : ""}</span><div>${ids.map(id => oscLink(id)).join(", ")}${who ? `<small>${esc(who)}</small>` : ""}</div></li>`).join("")}</ul></div>`).join("")}</div>
+      `<li class="${won ? "won" : ""}"><span>${won ? "🏆" : ""}</span><div>${ids.map(id => oscLink(id)).join(", ")}${who ? `<small>${oscWho(who)}</small>` : ""}</div></li>`).join("")}</ul></div>`).join("")}</div>
     <div class="filters os-scope">${Object.entries(scopes).map(([k, [l]]) => { const t = `${l} (${pick(k).length})`; return k === scope ? `<b>${t}</b>` : `<a href="#/oscars/${y.key}/${k}">${t}</a>`; }).join("")}</div>
     ${oscSplit(pick(scope), oscTally)}`;
 }
