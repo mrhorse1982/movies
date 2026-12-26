@@ -80,16 +80,19 @@ function oscYear(y, scope) {
     <div class="otd-head"><h1 class="display otd-title">Films of ${y.y}</h1><span class="otd-nav">${arrow(prev, "‹")}${arrow(next, "›")}</span>
       <span class="filters os-pick"><select class="osy" aria-label="Oscars year">${OSC.years.map(o => `<option value="${o.key}"${o === y ? " selected" : ""}>${o.y}</option>`).join("")}</select></span></div>
     <div class="tiles">${tile(oscCount(y.list), "Nominated films seen", "🎬")}${tile(oscCount(pick("best")), "Best Picture nominees seen", "🏆")}${tile(oscCount(pick("won")), "Winning films seen")}</div>
-    <div class="filters">${Object.entries(scopes).map(([k, [l]]) => { const t = `${l} (${pick(k).length})`; return k === scope ? `<b>${t}</b>` : `<a href="#/oscars/${y.key}/${k}">${t}</a>`; }).join("")}</div>
-    ${oscSplit(pick(scope), oscTally)}
-    <h2 class="section">Award by award</h2><p class="muted">🏆 won · ✓ seen</p>
+    <h2 class="section">Award by award <button class="more os-jump">Seen / not seen ↓</button></h2><p class="muted">🏆 won · ✓ seen</p>
     <div class="os-cats">${cats.map(c => `<div class="panel"><h2>${esc(OSC.cats[c])}</h2><ul>${y.a.filter(a => a[0] === c).map(([, ids, won, who]) =>
-      `<li class="${won ? "won" : ""}"><span>${won ? "🏆" : ""}</span><div>${ids.map(id => oscLink(id)).join(", ")}${who ? `<small>${esc(who)}</small>` : ""}</div></li>`).join("")}</ul></div>`).join("")}</div>`;
+      `<li class="${won ? "won" : ""}"><span>${won ? "🏆" : ""}</span><div>${ids.map(id => oscLink(id)).join(", ")}${who ? `<small>${esc(who)}</small>` : ""}</div></li>`).join("")}</ul></div>`).join("")}</div>
+    <div class="filters os-scope">${Object.entries(scopes).map(([k, [l]]) => { const t = `${l} (${pick(k).length})`; return k === scope ? `<b>${t}</b>` : `<a href="#/oscars/${y.key}/${k}">${t}</a>`; }).join("")}</div>
+    ${oscSplit(pick(scope), oscTally)}`;
 }
 
 const _afterOscars = afterRender;
 afterRender = function (r) {
   _afterOscars(r);
+  if ($(".os-jump")) $(".os-jump").onclick = () => $(".os-scope").scrollIntoView();
+  // The film filters sit far down the page, so redraw in place (same history entry) instead of jumping to the top.
+  document.querySelectorAll(".os-scope a").forEach(a => a.onclick = e => { e.preventDefault(); history.replaceState(history.state, "", a.getAttribute("href")); route(); });
   // The year picker has no id on purpose: route() would restore its old value on Back and jump forward again.
   if (r === "oscars" && $(".osy")) $(".osy").onchange = e => { const [, , , scope] = location.hash.split("/"); if (e.target.value !== location.hash.split("/")[2]) location.hash = `#/oscars/${e.target.value}/${scope || "all"}`; };
   // Film pages: a line with the film's Oscar record.
