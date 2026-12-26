@@ -38,8 +38,3 @@ pages.ranking = function (status, size) {
       <div class="rkavg"><b>${r2(f.avg)}</b>${stars(f.avg != null ? Math.round(f.avg * 2) / 2 : null)}</div>
       <div class="rkstate">${state(f)}</div></div>`).join("")}</div>` : `<p class="muted">No franchises match.</p>`}`;
 };
-const _afterRank = afterRender;
-afterRender = function (r) {
-  _afterRank(r);
-  if (r === "ranking") document.querySelector('nav a[href="#/franchises"]')?.classList.add("on");
-};
