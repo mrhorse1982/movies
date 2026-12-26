@@ -1,0 +1,22 @@
+/* Cinema page */
+.stubs{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
+.stub-year{margin:18px 0 10px;font-size:16px}.stub-year small{font-weight:500;margin-left:6px}
+.stub{display:flex;align-items:stretch;min-height:99px;border-radius:12px;overflow:hidden;background:linear-gradient(100deg,#ffd58a,#ffb43a);color:#1d1406;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+.stub:hover{color:#1d1406;filter:brightness(1.06)}
+.stub img{width:66px;object-fit:cover;flex:none}
+.stub-main{flex:1;min-width:0;padding:12px 14px;display:flex;flex-direction:column;justify-content:center;gap:3px}
+.stub-main small{font-size:11px;font-weight:600;opacity:.75}
+.stub-main b{font:400 23px/1.05 "Bebas Neue",Impact,sans-serif;letter-spacing:.5px}
+.stub .stars{color:#7a2d00}
+.stub-date{flex:0 0 74px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-left:2px dashed rgba(29,20,6,.45);font-size:12px;font-weight:600;line-height:1.25;text-align:center}
+.stub-date b{font:400 32px/1 "Bebas Neue",Impact,sans-serif}
+.stub-more{margin-top:16px}.stub-more>summary{cursor:pointer;color:var(--link);font-weight:600;padding:8px 0}
+.panel.cin-years{padding:10px 16px}
+.cin-years summary{display:grid;grid-template-columns:40px 1fr 28px;gap:10px;align-items:center;padding:9px 0;font-size:14px;cursor:pointer;list-style:none}
+.cin-years summary::-webkit-details-marker{display:none}
+.cin-years i{height:14px}.cin-years u{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--accent);opacity:.75}
+.cin-years summary b{text-align:right}
+.cin-years [open] summary span{color:var(--accent);font-weight:700}.cin-years [open] u,.cin-years summary:hover u{opacity:1}
+.cin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;padding:6px 0 14px}
+.cin-grid .poster{width:auto;height:auto;aspect-ratio:2/3}
+.cin-grid .poster .p-foot{padding:20px 6px 6px}.cin-grid .p-rating{font-size:10px}

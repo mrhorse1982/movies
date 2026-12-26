@@ -224,7 +224,7 @@ const pages = {
       ${poster(id, { big: true })}
       <div class="film-info"><span class="eyebrow">${esc(f.y)}${FRAN_OF[id] ? " · " + FRAN_OF[id].map(n => `<a href="#/franchise/${fran(n)}">${esc(n)}</a>`).join(", ") : ""}</span>
         <h1 class="display">${esc(f.t)}</h1>
-        ${f.cin ? '<p><span class="pill cin big">🎟️ Seen at the cinema</span></p>' : ""}
+        ${f.cin ? '<p><a class="pill cin big" href="#/cinema">🎟️ Seen at the cinema</a></p>' : ""}
         <p class="byline">Directed by ${f.dir.map(personLink).join(", ") || '<span class="muted">not credited</span>'}${f.rt ? ` · ${fmtRt(f.rt)}` : ""}</p>
         ${f.g ? `<p class="genres">${genrePills(id)}</p>` : ""}
         <div class="bigstars">${stars(st.avg != null ? Math.round(st.avg * 2) / 2 : null)} <span class="muted">${st.avg != null ? `your rating${st.views > 1 ? " (average)" : ""}` : "not rated"}</span></div>
