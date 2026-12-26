@@ -1,10 +1,12 @@
 "use strict";
 // Oscars: #/oscars (every year), #/oscars/<film year>/<all|main|won|best>, #/oscars/awards (every award),
-// #/oscars/award/<award>/<all|won>/<any|seen|unseen> (one award through the years).
+// #/oscars/award/<award>/<all|won>/<any|seen|unseen> (one award through the years), #/oscars/vs/<all|joint|yes|no|na> (Carl's ratings against the Best Picture winner),
+// #/oscars/watchlist/<best|three|won> (Oscar winners not seen yet, with one picked for tonight).
 // Data from data/oscars.json (fetch_oscars.py), loaded the first time it's needed. A nominee counts as seen when its
 // TMDB id is in the diary, so new viewings show up here without refreshing the Oscars data.
 let OSC = null, oscLoad = null;
-const loadOscars = () => oscLoad ||= Promise.all(["oscars", "oscar_people"].map(n => fetch(`data/${n}.json`).then(r => r.json()))).then(([d, people]) => {
+const loadOscars = () => oscLoad ||= Promise.all(["oscars", "oscar_people", "oscar_picks"].map(n => fetch(`data/${n}.json`).then(r => r.json()))).then(([d, people, picks]) => {
+  d.picks = picks; // Carl's own winner in years where his top films are tied: {film year: IMDb id}
   d.people = people; // nominee's IMDb id -> Person ID (link_oscar_people.py)
   const mine = {}; Object.entries(F).forEach(([m, f]) => { if (f.tm) mine[f.tm] = m; });
   // The year check stops a TV series in the diary matching an unrelated film with the same TMDB number.
@@ -56,7 +58,7 @@ function oscSplit(list, note) {
   const part = (title, l, none) => `<h2 class="section">${title} (${l.length})</h2>${l.length ? `<div class="sqgrid os-grid">${l.map(x => oscPoster(x, note(x))).join("")}</div>` : `<p class="muted">${none}</p>`}`;
   return part("✓ Seen", list.filter(oscSeen), "None of these seen yet.") + part("Not seen yet", list.filter(x => !oscSeen(x)), "You've seen them all.");
 }
-const oscTabs = cur => `<div class="filters subtabs">${[["years", "By year", "#/oscars"], ["best-picture", "Best Picture", "#/oscars/award/best-picture"], ["awards", "All awards", "#/oscars/awards"]].map(([k, l, h]) => k === cur ? `<b>${l}</b>` : `<a href="${h}">${l}</a>`).join("")}</div>`;
+const oscTabs = cur => `<div class="filters subtabs">${[["years", "By year", "#/oscars"], ["best-picture", "Best Picture", "#/oscars/award/best-picture"], ["awards", "All awards", "#/oscars/awards"], ["vs", "You vs the Academy", "#/oscars/vs"], ["watchlist", "Watchlist", "#/oscars/watchlist"]].map(([k, l, h]) => k === cur ? `<b>${l}</b>` : `<a href="${h}">${l}</a>`).join("")}</div>`;
 
 pages.oscars = function (key, scope, ...rest) {
   if (!OSC) {
@@ -65,6 +67,8 @@ pages.oscars = function (key, scope, ...rest) {
     return `<h1>Oscars</h1><p class="muted" id="oscwait">Loading…</p>`;
   }
   if (key === "awards") return oscAwards();
+  if (key === "vs") return oscVersus(scope);
+  if (key === "watchlist") return oscWatchlist(scope);
   if (key === "award") return oscAward(scope, ...rest);
   if (key === "winners") return oscAward("best-picture", "won"); // address of an earlier page
   if (key) { const y = OSC.years.find(y => y.key === key); return y ? oscYear(y, scope) : notFound(); }
@@ -163,10 +167,104 @@ function oscRecord(kind, id) {
     html: part("Won", won, "🏆") + part("Special awards", extra, "🏅") + part("Nominated", real.filter(r => !r.won), "·") + foot };
 }
 
+// You vs the Academy: each year's Best Picture nominees in the order Carl rated them, with the winner marked.
+// Films with the same stars share a place; none of them is ever picked out as his choice.
+// In a tied year he can choose his own winner. A choice is kept in this browser; ones saved in data/oscar_picks.json
+// apply on every device. A choice stops counting if a later rating means the film is no longer tied for the top.
+const PICKS = "oscarPicks";
+const localPicks = () => { try { return JSON.parse(localStorage.getItem(PICKS)) || {}; } catch (e) { return {}; } };
+function setPick(year, id) {
+  const l = localPicks(); l[year] = id; // null undoes a saved choice
+  if ((OSC.picks[year] || null) === id) delete l[year];
+  try { localStorage.setItem(PICKS, JSON.stringify(l)); return true; } catch (e) { return false; }
+}
+function oscVersus(show) {
+  const verdicts = { yes: "You agreed", joint: "Your joint top", no: "You disagreed", na: "Can't compare yet" };
+  if (!Object.hasOwn(verdicts, show || "")) show = "all";
+  const local = localPicks(), picks = { ...OSC.picks, ...local };
+  const years = OSC.years.map(y => {
+    const list = y.list.filter(x => x.best).map(x => { const m = oscSeen(x), a = m ? FILMSTATS[m].avg : null;
+      return { id: x.id, m, won: x.bestWon, r: a == null ? null : Math.round(a * 2) / 2 }; }); // compare the stars shown on the page
+    const rated = list.filter(x => x.r != null).sort((a, b) => b.r - a.r || OSC.films[a.id].t.localeCompare(OSC.films[b.id].t));
+    rated.forEach(x => { x.place = rated.findIndex(o => o.r === x.r) + 1; x.tied = rated.filter(o => o.r === x.r).length > 1; });
+    const win = list.find(x => x.won), top = rated.filter(x => x.place === 1), tie = win.r != null && top.length > 1;
+    const mine = tie && top.find(x => x.id === picks[y.key]);
+    if (mine) {
+      top.forEach(x => { x.place = 2; x.tied = top.length > 2; }); mine.place = 1; mine.tied = false; mine.mine = true;
+      rated.sort((a, b) => a.place - b.place);
+    }
+    if (tie) top.forEach(x => x.choose = true);
+    const v = win.r == null || rated.length < 2 ? "na" : win.place > 1 ? "no" : win.tied ? "joint" : "yes";
+    return { y, list, rated, v, tie, mine, why: v !== "na" ? "" : !win.m ? "Winner not seen" : win.r == null ? "Winner not rated" : "No other nominee rated" };
+  });
+  const open = years.filter(x => x.tie && !x.mine).length;
+  const of = v => years.filter(x => x.v === v), known = years.filter(x => x.v !== "na");
+  const pill = (k, l, n) => k === show ? `<b>${l} (${n})</b>` : `<a href="#/oscars/vs${k === "all" ? "" : "/" + k}">${l} (${n})</a>`;
+  const rest = (label, l) => l.length ? `<li class="off"><span>–</span><div>${label}: ${l.map(x => (x.won ? "🏆 " : "") + oscLink(x.id)).join(", ")}</div></li>` : "";
+  const card = c => `<div class="panel os-vs"><h2><a href="#/oscars/${c.y.key}">${c.y.y}</a><span class="os-tag ${c.v}">${c.why || verdicts[c.v]}</span></h2><ul>
+    ${c.rated.map(x => `<li class="${x.won ? "won" : ""}"><span>${x.place}${x.tied ? "=" : ""}</span><div>${x.won ? "🏆 " : ""}<a href="#/film/${x.m}">${esc(OSC.films[x.id].t)}</a>${x.mine ? "<small>⭐ Your winner</small>" : ""}</div>${x.choose ? `<button class="os-choose${x.mine ? " on" : ""}" data-y="${c.y.key}" data-id="${x.mine ? "" : x.id}">${x.mine ? "Undo" : "Choose"}</button>` : ""}${stars(x.r)}</li>`).join("")}
+    ${rest("Seen, not rated", c.list.filter(x => x.m && x.r == null))}${rest("Not seen", c.list.filter(x => !x.m))}</ul></div>`;
+  return `<h1>You vs the Academy</h1>${oscTabs("vs")}
+    <p class="muted">Each year's Best Picture nominees in the order you rated them. 🏆 is the film that won. Films you gave the same stars share a place.</p>
+    <div class="tiles">${tile(of("yes").length, "You agreed: the winner is your favourite", "✅")}${tile(of("joint").length, "Joint top: you rated the winner level with others", "🤝")}${tile(of("no").length, "You disagreed: you preferred another film", "❌")}</div>
+    <div class="filters">${pill("all", "All", known.length)}${Object.entries(verdicts).map(([k, l]) => pill(k, l, of(k).length)).join("")}</div>
+    ${open ? `<p class="muted">In ${plural(open, "year")} your top films are tied. Tap Choose to name your winner.</p>` : ""}
+    ${Object.keys(local).length ? `<div class="os-save"><span>Your choices are saved in this browser only. To keep them for good, copy them and paste them to Claude.</span><button class="more os-copy">Copy my choices</button><pre hidden></pre></div>` : ""}
+    ${show === "na" ? `<p class="muted">These need a rating for the winner and at least one other nominee.</p>` : ""}
+    <div class="os-cats">${(show === "all" ? known : of(show)).map(card).join("")}</div>`;
+}
+
+// Watchlist: Oscar-winning feature films not in the diary, most wins first. Shorts are left out.
+const WATCH = { best: ["Best Picture winners", x => x.bestWon], three: ["3 or more wins", x => x.wins >= 3], won: ["Any winner", () => true] };
+const watchState = {}; // per list: the films still to be suggested and how many posters are showing, kept while the site is open
+function watchFilms(k) {
+  const o = {}, short = new Set(OSC.cats.map((n, i) => /Short/.test(n) ? i : -1));
+  OSC.years.forEach(y => {
+    const shorts = new Set(y.a.filter(a => short.has(a[0])).flatMap(a => a[1]));
+    y.list.forEach(x => { if (oscSeen(x) || shorts.has(x.id)) return;
+      const q = o[x.id] ||= { id: x.id, y: y.y, wins: 0, noms: 0, bestWon: false }; q.wins += x.wins; q.noms += x.noms; q.bestWon ||= x.bestWon; });
+  });
+  return Object.values(o).filter(x => x.wins && WATCH[k][1](x)).sort((a, b) => b.wins - a.wins || b.bestWon - a.bestWon || b.noms - a.noms || b.y.localeCompare(a.y));
+}
+// Every film comes up once before any is suggested again.
+function watchNext(k, list) {
+  const st = watchState[k] ||= { left: [], shown: 60 }, last = st.now;
+  if (!st.left.length) st.left = list.map(x => x.id).filter(id => id !== last || list.length === 1);
+  st.now = st.left.splice(Math.floor(Math.random() * st.left.length), 1)[0];
+}
+function watchPick(k, list) {
+  const x = list.find(x => x.id === watchState[k].now);
+  return `${oscPoster(x, "opens TMDB")}<div><span class="eyebrow">Tonight's pick</span><h2>${esc(OSC.films[x.id].t)}</h2>
+    <p><a href="#/oscars/${x.y.slice(0, 4)}">${x.y}</a>${x.bestWon ? " · <b>Best Picture winner</b>" : ""}</p><p>🏆 ${plural(x.wins, "win")} from ${plural(x.noms, "nomination")}</p></div>`;
+}
+const watchGrid = (k, list) => list.slice(0, watchState[k].shown).map(x => oscPoster(x, `🏆 ${x.wins} · ${x.y}`)).join("");
+function oscWatchlist(k) {
+  if (!Object.hasOwn(WATCH, k || "")) k = "best";
+  const lists = Object.fromEntries(Object.keys(WATCH).map(w => [w, watchFilms(w)])), list = lists[k];
+  if (list.length && !list.some(x => x.id === watchState[k]?.now)) watchNext(k, list);
+  return `<h1>Oscar watchlist</h1>${oscTabs("watchlist")}<p class="muted">Oscar-winning films you haven't seen, biggest winners first. Films drop off once they're in your diary.</p>
+    ${list.length ? `<div class="os-tonight">${watchPick(k, list)}</div>${list.length > 1 ? `<button class="btn os-again">🎲 Pick another</button>` : ""}` : ""}
+    <div class="filters">${Object.entries(WATCH).map(([w, [l]]) => { const t = `${l} (${lists[w].length.toLocaleString()})`; return w === k ? `<b>${t}</b>` : `<a href="#/oscars/watchlist/${w}">${t}</a>`; }).join("")}</div>
+    ${list.length ? `<div class="sqgrid os-grid os-watch">${watchGrid(k, list)}</div><button class="more os-more"${list.length > watchState[k].shown ? "" : " hidden"}>Show more</button>` : `<p class="muted">You've seen them all.</p>`}`;
+}
+
 const _afterOscars = afterRender;
 afterRender = function (r) {
   _afterOscars(r);
   document.querySelectorAll("[data-dec]").forEach(b => b.onclick = () => $(`#osd${b.dataset.dec}`).scrollIntoView());
+  document.querySelectorAll(".os-choose").forEach(b => b.onclick = () => {
+    if (setPick(b.dataset.y, b.dataset.id || null)) route(); else b.textContent = "Can't save here"; // e.g. storage switched off
+  });
+  if ($(".os-copy")) $(".os-copy").onclick = async e => {
+    const text = "My Oscar winners\n" + Object.entries(localPicks()).sort((a, b) => b[0] - a[0]).map(([y, id]) => `${y}: ${id ? `${OSC.films[id].t} (${id})` : "no choice"}`).join("\n");
+    try { await navigator.clipboard.writeText(text); e.target.textContent = "Copied ✓"; }
+    catch (err) { const pre = $(".os-save pre"); pre.textContent = text; pre.hidden = false; }
+  };
+  if ($(".os-watch")) {
+    const k = location.hash.split("/")[3], key = Object.hasOwn(WATCH, k || "") ? k : "best", list = watchFilms(key);
+    if ($(".os-again")) $(".os-again").onclick = () => { watchNext(key, list); $(".os-tonight").innerHTML = watchPick(key, list); };
+    $(".os-more").onclick = e => { watchState[key].shown += 120; $(".os-watch").innerHTML = watchGrid(key, list); e.target.hidden = watchState[key].shown >= list.length; };
+  }
   if ($(".os-jump")) $(".os-jump").onclick = () => $(".os-scope").scrollIntoView();
   // The film filters sit far down the page, so redraw in place (same history entry) instead of jumping to the top.
   document.querySelectorAll(".os-scope a").forEach(a => a.onclick = e => { e.preventDefault(); history.replaceState(history.state, "", a.getAttribute("href")); route(); });
