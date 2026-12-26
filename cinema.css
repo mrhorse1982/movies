@@ -21,17 +21,8 @@
 .cin-grid .poster{width:auto;height:auto;aspect-ratio:2/3}
 .cin-grid .poster .p-foot{padding:20px 6px 6px}.cin-grid .p-rating{font-size:10px}
 /* My collection */
-.stubs{align-items:start}
-.tk>summary{list-style:none;cursor:pointer}.tk>summary::-webkit-details-marker{display:none}
-.tk .stub{min-height:134px;border:1px solid rgba(255,255,255,.14)}
-.tk-odeon,.tk-showcase,.tk-plain{color:#fff}
-.tk-odeon:hover,.tk-showcase:hover,.tk-plain:hover{color:#fff}
-.tk-odeon{background:linear-gradient(100deg,#14264f,#0c1a38)}
-.tk-showcase{background:linear-gradient(100deg,#371660,#1d0b38)}
-.tk-plain{background:linear-gradient(100deg,#5a1f1f,#321010)}
-.tk .stars{color:var(--accent)}.tk .stub-date{border-color:rgba(255,255,255,.4)}
-.tk-facts{display:flex;flex-wrap:wrap;gap:2px 11px;margin-top:4px;font-size:12px;font-weight:500;line-height:1.4}
-.tk-facts i{display:block;font-style:normal;font-size:11px;opacity:.7}
-.tk-hint{display:block;padding:8px 2px;color:var(--link);font-size:13px;font-weight:600}
-.tk-hint::before{content:"▸ "}.tk[open] .tk-hint::before{content:"▾ "}
-.tk>img{width:100%;display:block;border-radius:10px;margin-bottom:8px}.tk>a{font-size:13px}
+.tks{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px;align-items:start;margin-top:18px}
+.tk{margin:0;min-width:0}
+.tk img{width:100%;display:block;border-radius:12px;box-shadow:0 8px 20px rgba(0,0,0,.5)}
+.tk figcaption{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 4px 0;color:var(--muted);font-size:13px}
+.tk figcaption b{display:block;font-size:15px}

@@ -7,28 +7,19 @@ function cinemaStub(d) {
     <span class="stub-main"><small>Admit one</small><b>${esc(f.t)}</b>${stars(d.r)}</span>
     <span class="stub-date"><b>${+d.d.slice(8)}</b>${MON[d.d.slice(5, 7) - 1]}<br>${d.d.slice(0, 4)}</span></a>`;
 }
-// My collection (#/tickets): Carl's real tickets (data/tickets.json), redrawn in the cinema's colours; tapping one opens the photo.
-const CINEMA_LOOK = [[/^odeon/i, "tk-odeon"], [/^showcase/i, "tk-showcase"]];
-const clock = t => { const [h, m] = t.split(":"); return `${h % 12 || 12}:${m}${h < 12 ? "am" : "pm"}`; };
-function cinemaTicket(t) {
-  const f = F[t.m] || { t: t.t, y: t.y }, trip = DIARY.find(d => d.m === t.m && d.c && d.d === t.d);
+// My collection (#/tickets): photos of Carl's actual tickets (data/tickets.json). Linked from the cinema page.
+function ticketPhoto(t) {
+  const f = F[t.m] || { t: t.t }, trip = DIARY.find(d => d.m === t.m && d.c && d.d === t.d);
   const r = trip ? trip.r : t.m ? FILMSTATS[t.m].avg : null;
-  const facts = [["Time", t.time && clock(t.time)], ["Screen", t.screen], ["Seats", t.seats]].filter(x => x[1]);
-  const face = `<span class="stub ${(CINEMA_LOOK.find(l => l[0].test(t.cinema)) || [])[1] || "tk-plain"}">${f.img ? `<img loading="lazy" alt="" src="${isrc(f.img, "w185")}">` : ""}
-    <span class="stub-main"><small>${esc(t.cinema || "Cinema")}</small><b>${esc(f.t)}</b>${r != null ? stars(Math.round(r * 2) / 2) : ""}
-      <span class="tk-facts">${facts.map(([k, v]) => `<span><i>${k}</i>${esc(v)}</span>`).join("")}</span></span>
-    <span class="stub-date"><b>${+t.d.slice(8)}</b>${MON[t.d.slice(5, 7) - 1]}<br>${t.d.slice(0, 4)}</span></span>`;
-  const link = t.m ? `<a href="#/film/${t.m}">Film page →</a>` : "";
-  return t.img ? `<details class="tk"><summary>${face}<span class="tk-hint">My real ticket</span></summary>
-    <img loading="lazy" alt="My ticket for ${esc(f.t)}" src="${esc(t.img)}">${link}</details>` : `<div class="tk">${face}${link}</div>`;
+  return `<figure class="tk"><a href="${esc(t.img)}" target="_blank" title="Open full size"><img loading="lazy" alt="My ticket for ${esc(f.t)}" src="${esc(t.img)}"></a>
+    <figcaption><span><b>${t.m ? `<a href="#/film/${t.m}">${esc(f.t)}</a>` : esc(f.t)}</b>${[fmtDate(t.d), esc(t.cinema || "")].filter(Boolean).join(" · ")}</span>${r != null ? stars(Math.round(r * 2) / 2) : ""}</figcaption></figure>`;
 }
-// The tickets have their own page, linked from the cinema page
 pages.tickets = function () {
-  const tickets = (S.tickets || []).slice().sort((a, b) => b.d.localeCompare(a.d));
+  const tickets = (S.tickets || []).filter(t => t.img).sort((a, b) => b.d.localeCompare(a.d));
   const cinemas = new Set(tickets.map(t => t.cinema).filter(Boolean)).size;
   return `<h1>My collection</h1>
-    <p class="muted">${plural(tickets.length, "cinema ticket")} from ${plural(cinemas, "cinema")}, newest first. Tap one to see the real thing.</p>
-    <div class="stubs">${tickets.map(cinemaTicket).join("")}</div>`;
+    <p class="muted">${plural(tickets.length, "cinema ticket")} from ${plural(cinemas, "cinema")}, newest first.</p>
+    <div class="tks">${tickets.map(ticketPhoto).join("")}</div>`;
 };
 pages.cinema = function () {
   const score = id => FILMSTATS[id].avg;
