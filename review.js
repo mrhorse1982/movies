@@ -89,7 +89,7 @@ pages.review = function (year) {
     ${topNew.length ? `<h2 class="section">Best new discoveries</h2>${shelf(topNew, d => fmtDate(d.d))}` : ""}
     ${topRw.length ? `<h2 class="section">Favourite rewatches</h2>${shelf(topRw, d => fmtDate(d.d))}` : ""}
     ${fotm.length ? `<h2 class="section">Film of the month <small class="muted">highest-rated first watch</small></h2>${shelf(fotm, d => MONTHS[+d.d.slice(5, 7) - 1])}` : ""}
-    ${cinema.length ? `<h2 class="section">At the cinema</h2>${shelf(cinema, d => "🎟️ " + fmtDate(d.d))}` : ""}
+    ${cinema.length ? `<h2 class="section">At the cinema <a class="more-link" href="#/cinema">All cinema films →</a></h2>${shelf(cinema, d => "🎟️ " + fmtDate(d.d))}` : ""}
     <h2 class="section">Calendar</h2>${calendar(year)}
     <div class="cols">
       <div class="panel"><h2>Films per month</h2>${bars(MON, byMonth)}</div>
