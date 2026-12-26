@@ -1,5 +1,6 @@
 "use strict";
-// Oscars: #/oscars (every year), #/oscars/winners (Best Picture winners), #/oscars/<film year>/<all|main|won|best>.
+// Oscars: #/oscars (every year), #/oscars/<film year>/<all|main|won|best>, #/oscars/awards (every award),
+// #/oscars/award/<award>/<all|won>/<any|seen|unseen> (one award through the years).
 // Data from data/oscars.json (fetch_oscars.py), loaded the first time it's needed. A nominee counts as seen when its
 // TMDB id is in the diary, so new viewings show up here without refreshing the Oscars data.
 let OSC = null, oscLoad = null;
@@ -19,6 +20,21 @@ const loadOscars = () => oscLoad ||= fetch("data/oscars.json").then(r => r.json(
     y.list = Object.values(y.f).sort((a, b) => b.bestWon - a.bestWon || b.noms - a.noms || b.wins - a.wins || d.films[a.id].t.localeCompare(d.films[b.id].t));
     y.winner = y.list.find(x => x.bestWon);
   });
+  // One page per award. Awards once split into two (black-and-white and colour, drama and comedy) share a page.
+  const awards = {};
+  d.cats.forEach((n, i) => {
+    const base = n.replace(/ \((B&W|Colour|Drama|Comedy)\)$/, ""), name = d.cats.includes(base) ? base : n;
+    (awards[name] ||= { name, slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), cats: [], years: [] }).cats.push(i);
+  });
+  d.awards = Object.values(awards);
+  d.awards.forEach(w => d.years.forEach(y => {
+    const by = new Map();
+    y.a.filter(a => w.cats.includes(a[0])).forEach(([, ids, won, who]) => ids.forEach(id => {
+      const x = by.get(id) || { id, won: 0, who: [] };
+      x.won ||= won; if (who) x.who.push(who); by.set(id, x);
+    }));
+    if (by.size) w.years.push({ y, list: [...by.values()].sort((a, b) => b.won - a.won) });
+  }));
   OSC = d;
 }).catch(e => { oscLoad = null; throw e; });
 
@@ -39,15 +55,17 @@ function oscSplit(list, note) {
   const part = (title, l, none) => `<h2 class="section">${title} (${l.length})</h2>${l.length ? `<div class="sqgrid os-grid">${l.map(x => oscPoster(x, note(x))).join("")}</div>` : `<p class="muted">${none}</p>`}`;
   return part("✓ Seen", list.filter(oscSeen), "None of these seen yet.") + part("Not seen yet", list.filter(x => !oscSeen(x)), "You've seen them all.");
 }
-const oscTabs = cur => `<div class="filters subtabs">${[["years", "Every year", "#/oscars"], ["winners", "Best Picture winners", "#/oscars/winners"]].map(([k, l, h]) => k === cur ? `<b>${l}</b>` : `<a href="${h}">${l}</a>`).join("")}</div>`;
+const oscTabs = cur => `<div class="filters subtabs">${[["years", "By year", "#/oscars"], ["best-picture", "Best Picture", "#/oscars/award/best-picture"], ["awards", "All awards", "#/oscars/awards"]].map(([k, l, h]) => k === cur ? `<b>${l}</b>` : `<a href="${h}">${l}</a>`).join("")}</div>`;
 
-pages.oscars = function (key, scope) {
+pages.oscars = function (key, scope, ...rest) {
   if (!OSC) {
     loadOscars().then(() => { if (/^#\/oscars/.test(location.hash)) route(); })
       .catch(() => { const el = $("#oscwait"); if (el) el.textContent = "The Oscars data didn't load. Refresh the page to try again."; });
     return `<h1>Oscars</h1><p class="muted" id="oscwait">Loading…</p>`;
   }
-  if (key === "winners") return oscWinners();
+  if (key === "awards") return oscAwards();
+  if (key === "award") return oscAward(scope, ...rest);
+  if (key === "winners") return oscAward("best-picture", "won"); // address of an earlier page
   if (key) { const y = OSC.years.find(y => y.key === key); return y ? oscYear(y, scope) : notFound(); }
   const all = [...new Set(OSC.years.flatMap(y => y.list.map(x => x.id)))].map(id => ({ id }));
   const best = OSC.years.flatMap(y => y.list.filter(x => x.best)), won = OSC.years.map(y => y.winner);
@@ -63,10 +81,37 @@ pages.oscars = function (key, scope) {
     ${decades.map(d => `<h2 class="section">${d}0s</h2><div class="os-years">${OSC.years.filter(y => y.key.startsWith(d)).map(card).join("")}</div>`).join("")}`;
 };
 
-function oscWinners() {
-  const year = new Map(OSC.years.map(y => [y.winner, y])), list = [...year.keys()];
-  return `<h1>Best Picture winners</h1>${oscTabs("winners")}<p class="muted">You've seen ${oscCount(list)}, newest first. Posters of films you haven't seen open TMDB.</p>
-    ${oscBar(list)}${oscSplit(list, x => year.get(x).y)}`;
+const oscAll = (w, won) => w.years.flatMap(r => won ? r.list.filter(x => x.won) : r.list);
+function oscAwards() {
+  return `<h1>Oscars by award</h1>${oscTabs("awards")}<p class="muted">Pick an award to see its winners and nominees for every year.</p>
+    <div class="os-years">${OSC.awards.map(w => { const all = oscAll(w), won = oscAll(w, true), ys = w.years.map(r => r.y.y);
+      return `<a class="os-card" href="#/oscars/award/${w.slug}"><span><b>${esc(w.name)}</b><small>${ys.length > 1 ? `${ys[ys.length - 1]} to ${ys[0]}` : ys[0]}</small>${oscBar(all)}
+        <small>Seen ${oscCount(all)} films</small><small>Winners: ${oscCount(won)}</small></span></a>`; }).join("")}</div>`;
+}
+
+function oscAward(slug, who, seen) {
+  const w = OSC.awards.find(w => w.slug === slug); if (!w) return notFound();
+  if (who !== "won") who = "all";
+  if (seen !== "seen" && seen !== "unseen") seen = "any";
+  const base = w.years.map(r => ({ y: r.y, list: who === "won" ? r.list.filter(x => x.won) : r.list }));
+  const keep = { any: () => true, seen: x => oscSeen(x), unseen: x => !oscSeen(x) };
+  const count = k => base.reduce((n, r) => n + r.list.filter(keep[k]).length, 0);
+  const rows = base.map(r => ({ y: r.y, all: r.list, list: r.list.filter(keep[seen]) })).filter(r => r.list.length);
+  const pills = (items, cur, href) => `<div class="filters">${items.map(([k, l]) => k === cur ? `<b>${l}</b>` : `<a href="${href(k)}">${l}</a>`).join("")}</div>`;
+  const best = w.slug === "best-picture", special = w.name === OSC.cats[OSC.cats.length - 1];
+  // Best Picture is given to the producers; the film itself is what matters here, so leave their names out.
+  const note = x => [x.won && !special ? "🏆 Won" : "", best ? "" : esc(x.who.join(", ")), oscSeen(x) ? "" : "not seen"].filter(Boolean).join(" · ");
+  const decades = [...new Set(rows.map(r => r.y.key.slice(0, 3)))];
+  const all = oscAll(w), won = oscAll(w, true);
+  const full = w.years.filter(r => r.list.every(oscSeen)).length;
+  return `<h1>${esc(w.name)}</h1>${oscTabs(best ? "best-picture" : "")}
+    <div class="tiles">${tile(oscCount(won), "Winners seen", "🏆")}${tile(oscCount(all), "Winners and nominees seen", "🎬")}${tile(`${full} of ${w.years.length}`, "Years with every film seen", "✅")}</div>
+    ${special ? "" : pills([["all", "Winners and nominees"], ["won", "Winners only"]], who, k => `#/oscars/award/${w.slug}/${k}/${seen}`)}
+    ${pills([["any", "Seen and not seen"], ["seen", "✓ Seen"], ["unseen", "Not seen yet"]].map(([k, l]) => [k, `${l} (${count(k)})`]), seen, k => `#/oscars/award/${w.slug}/${who}/${k}`)}
+    ${decades.length > 1 ? `<div class="os-decades"><span class="muted small">Jump to</span>${decades.map(d => `<button class="more" data-dec="${d}">${d}0s</button>`).join("")}</div>` : ""}
+    ${rows.length ? rows.map((r, i) => `<section class="os-row"${rows[i - 1]?.y.key.slice(0, 3) !== r.y.key.slice(0, 3) ? ` id="osd${r.y.key.slice(0, 3)}"` : ""}>
+      <h2 class="section"><a href="#/oscars/${r.y.key}">${r.y.y}</a><span class="more-link">${who === "won" ? "" : `seen ${oscCount(r.all)}`}</span></h2>
+      <div class="shelf">${r.list.map(x => oscPoster(x, note(x))).join("")}</div></section>`).join("") : '<p class="muted">No films match.</p>'}`;
 }
 
 function oscYear(y, scope) {
@@ -81,7 +126,7 @@ function oscYear(y, scope) {
       <span class="filters os-pick"><select class="osy" aria-label="Oscars year">${OSC.years.map(o => `<option value="${o.key}"${o === y ? " selected" : ""}>${o.y}</option>`).join("")}</select></span></div>
     <div class="tiles">${tile(oscCount(y.list), "Nominated films seen", "🎬")}${tile(oscCount(pick("best")), "Best Picture nominees seen", "🏆")}${tile(oscCount(pick("won")), "Winning films seen")}</div>
     <h2 class="section">Award by award <button class="more os-jump">Seen / not seen ↓</button></h2><p class="muted">🏆 won · ✓ seen</p>
-    <div class="os-cats">${cats.map(c => `<div class="panel"><h2>${esc(OSC.cats[c])}</h2><ul>${y.a.filter(a => a[0] === c).map(([, ids, won, who]) =>
+    <div class="os-cats">${cats.map(c => `<div class="panel"><h2>${esc(OSC.cats[c])}<a class="more-link" href="#/oscars/award/${OSC.awards.find(w => w.cats.includes(c)).slug}">Every year →</a></h2><ul>${y.a.filter(a => a[0] === c).map(([, ids, won, who]) =>
       `<li class="${won ? "won" : ""}"><span>${won ? "🏆" : ""}</span><div>${ids.map(id => oscLink(id)).join(", ")}${who ? `<small>${esc(who)}</small>` : ""}</div></li>`).join("")}</ul></div>`).join("")}</div>
     <div class="filters os-scope">${Object.entries(scopes).map(([k, [l]]) => { const t = `${l} (${pick(k).length})`; return k === scope ? `<b>${t}</b>` : `<a href="#/oscars/${y.key}/${k}">${t}</a>`; }).join("")}</div>
     ${oscSplit(pick(scope), oscTally)}`;
@@ -90,6 +135,7 @@ function oscYear(y, scope) {
 const _afterOscars = afterRender;
 afterRender = function (r) {
   _afterOscars(r);
+  document.querySelectorAll("[data-dec]").forEach(b => b.onclick = () => $(`#osd${b.dataset.dec}`).scrollIntoView());
   if ($(".os-jump")) $(".os-jump").onclick = () => $(".os-scope").scrollIntoView();
   // The film filters sit far down the page, so redraw in place (same history entry) instead of jumping to the top.
   document.querySelectorAll(".os-scope a").forEach(a => a.onclick = e => { e.preventDefault(); history.replaceState(history.state, "", a.getAttribute("href")); route(); });
