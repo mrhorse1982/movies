@@ -1,0 +1,29 @@
+/* Taste over time page */
+.ta-sum{max-width:680px;color:#c9ced6;font-size:16px;margin:0}
+.ta-gpanel{margin-top:20px}
+.ta-cols p.small,.ta-gpanel p.small{margin:0 0 12px}
+.ta-key{display:flex;flex-wrap:wrap;gap:4px 14px;margin-bottom:10px;font-size:12px;color:#c9ced6}
+.ta-key i{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px}
+i.ta-first{background:var(--accent)}i.ta-again{background:#4f9fe0}
+.ta-chart{display:block;width:100%;max-width:430px;height:auto}
+.ta-chart text,.ta-genres text{font:12px Inter,system-ui,sans-serif;fill:var(--muted)}
+.ta-chart .ta-val,.ta-genres .ta-val{font-size:13px;font-weight:600;fill:var(--text)}
+.ta-grid{stroke:var(--line)}
+g.ta-first{--c:var(--accent)}g.ta-again{--c:#4f9fe0}
+g.ta-first polyline,g.ta-again polyline{fill:none;stroke:var(--c);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+g.ta-first circle,g.ta-again circle{fill:var(--c);stroke:var(--panel);stroke-width:2}
+.ta-hit,.ta-row{cursor:pointer;outline:none}
+.ta-hit rect{fill:transparent}.ta-hit line{stroke:var(--muted);opacity:0}
+.ta-hit.on line,.ta-hit:focus-visible line{opacity:.5}
+.ta-chart .ta-hit.on text,.ta-hit:focus-visible text{fill:var(--text);font-weight:600}
+.ta-row{display:grid;grid-template-columns:40px 1fr;align-items:center;padding:3px 0;font-size:12px;color:var(--muted)}
+.ta-row div{display:flex;gap:2px}
+.ta-row b{flex:1 1 0;min-width:0;height:24px;border-radius:4px;overflow:hidden;font:600 11px/24px Inter,system-ui,sans-serif;text-indent:5px;color:#0b0b0b}
+.ta-row.on span,.ta-row:focus-visible span{color:var(--text);font-weight:700}
+.ta-d0{background:#7a3d1c}.ta-d1{background:#a35122}.ta-d2{background:#cb6a2a}.ta-d3{background:#ec8a35}.ta-d4{background:#ffb45c}.ta-d5{background:#ffd9a0}
+.ta-row .ta-d0,.ta-row .ta-d1,.ta-row .ta-d2{color:#fff}
+.ta-note{margin:12px 0 0;font-size:13px;color:#c9ced6}
+.ta-table{margin-top:12px}.ta-table summary{cursor:pointer;color:var(--link);font-size:13px;font-weight:600}
+.ta-genres{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:16px}
+.ta-genres a{color:var(--text)}.ta-genres a b{font-size:14px}.ta-genres a:hover b{color:var(--accent)}
+.ta-genres svg{display:block;width:100%;max-width:240px;height:auto}
