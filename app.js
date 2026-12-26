@@ -103,7 +103,7 @@ const peopleCols = (map, label) => [
   { t: "Avg rating", n: 1, v: r => personStats(map[r]).avg, h: r => r2(personStats(map[r]).avg) },
 ];
 
-// On this day: diary entries and In memoriam births/deaths that fall on a given month-day.
+// On this day: diary entries, deaths, and birthdays (living and dead) that fall on a given month-day.
 const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 const pad2 = n => String(n).padStart(2, "0");
 const todayMD = () => { const t = new Date(); return `${pad2(t.getMonth() + 1)}-${pad2(t.getDate())}`; };
@@ -117,7 +117,7 @@ function onThisDay(md, full) {
   const known = p => ACT[p] || DIR[p];
   const nFilms = p => new Set([...(ACT[p] || []), ...(DIR[p] || [])]).size;
   const died = Object.keys(P).filter(p => P[p].x?.died?.slice(5) === md && known(p)).sort((a, b) => P[b].x.died.localeCompare(P[a].x.died));
-  const born = Object.keys(P).filter(p => P[p].x?.born?.slice(5) === md && known(p)).sort((a, b) => P[b].x.born.localeCompare(P[a].x.born));
+  const born = Object.keys(P).filter(p => !P[p].bx && bornOf(p)?.length === 10 && bornOf(p).slice(5) === md && known(p)).sort((a, b) => nFilms(b) - nFilms(a) || P[a].n.localeCompare(P[b].n));
   const yrs = [...new Set(seen.map(d => d.d.slice(0, 4)))];
   const nav = `<span class="otd-nav">
       <a href="#/day/${shiftMD(md, -1)}" title="${mdName(shiftMD(md, -1))}">‹</a>
@@ -130,8 +130,8 @@ function onThisDay(md, full) {
     ? `<p class="otd-sum">${seen.length} ${seen.length === 1 ? "film" : "films"} watched on ${mdName(md)} across ${yrs.length} ${yrs.length === 1 ? "year" : "years"} (${yrs.slice().reverse().join(", ")}).</p>`
     : `<p class="muted">Nothing in the diary on ${mdName(md)} yet.</p>`;
   const people = (list, kind) => list.length ? `<div class="panel memoriam"><h2>${kind} on this day</h2><div class="pgrid wide">${list.slice(0, full ? 999 : 6).map(p => {
-      const x = P[p].x, y = (kind === "Died" ? x.died : x.born).slice(0, 4);
-      const life = kind === "Died" ? `Died ${y}${x.age != null ? `, aged ${x.age}` : ""}` : `Born ${y}${x.died ? ` · died ${x.died.slice(0, 4)}` : ""}`;
+      const x = P[p].x, y = (kind === "Died" ? x.died : bornOf(p)).slice(0, 4), turns = thisYear - y;
+      const life = kind === "Died" ? `Died ${y}${x.age != null ? `, aged ${x.age}` : ""}` : x ? `Born ${y}${x.died ? ` · died ${x.died.slice(0, 4)}` : ""}` : `Born ${y} · ${md === todayMD() ? `${turns} today` : `${md < todayMD() ? "turned" : "turns"} ${turns} this year`}`;
       return personCard(p, `${life} · ${nFilms(p)} ${nFilms(p) === 1 ? "film" : "films"} seen`); }).join("")}
       ${!full && list.length > 6 ? `<p class="small"><a href="#/day/${md}">+ ${list.length - 6} more</a></p>` : ""}</div></div>` : "";
   return `<section class="otd${full ? " full" : ""}">${head}${summary}
