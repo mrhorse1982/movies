@@ -58,24 +58,31 @@ raw = open(sys.argv[1], "rb").read() if len(sys.argv) > 1 else fetch(SRC)
 rows = list(csv.DictReader(io.StringIO(raw.decode("utf-8")), delimiter="\t"))
 films = json.load(open(OUT, encoding="utf-8"))["films"] if os.path.exists(OUT) else {}
 
+CEREMONY = lambda n: 1928 + n if n >= 6 else {1: 1929, 2: 1930, 3: 1930, 4: 1931, 5: 1932}[n]
+LABEL = {"IRVING G. THALBERG MEMORIAL AWARD": "Irving G. Thalberg Memorial Award", "JEAN HERSHOLT HUMANITARIAN AWARD": "Jean Hersholt Humanitarian Award",
+         "HONORARY AWARD": "Honorary Award", "SPECIAL AWARD": "Special Award"}
 years, names = {}, {}
 for r in rows:
+    n = int(r["Ceremony"])
+    y = years.setdefault(n, {"n": n, "y": r["Year"], "h": CEREMONY(n), "a": [], "s": []})
+    people, nms = (r["Nominees"] or "").split("|"), (r["NomineeIds"] or "").split("|")
+    pairs = [[a, b] for a, b in zip(people if len(people) == len(nms) else [""] * len(nms), nms) if b]
+    if not r["FilmId"] and r["CanonicalCategory"] in LABEL and pairs:
+        y["s"].append([LABEL[r["CanonicalCategory"]], pairs])  # lifetime-type awards: shown on the person's page only
     if r["Class"] == "SciTech" or not r["FilmId"]:
         continue  # technical awards, and early awards given to a person or studio with no film named
     cat = IDX["SPECIAL" if r["Class"] == "Special" else r["CanonicalCategory"]]
     ids = list(dict.fromkeys(r["FilmId"].split("|")))
     for i, t in zip(r["FilmId"].split("|"), r["Film"].split("|")):
         names.setdefault(i, t)
-    n = int(r["Ceremony"])
     # Names as [name, IMDb id] pairs, so link_oscar_people.py can tie them to people on the site
-    people, nms = (r["Nominees"] or "").split("|"), (r["NomineeIds"] or "").split("|")
-    who = [[a, b] for a, b in zip(people, nms)] if r["Nominees"] and len(people) == len(nms) else (r["Nominees"] or r["Name"] or "").replace("|", ", ")
+    who = pairs if r["Nominees"] and len(people) == len(nms) else (r["Nominees"] or r["Name"] or "").replace("|", ", ")
     if r["Class"] == "Music" and "Song)" in r["CanonicalCategory"] and r["Detail"]:
         who = "“%s”" % r["Detail"].split("|")[0].strip("“”\"")
     elif r["CanonicalCategory"] == "INTERNATIONAL FEATURE FILM":
         who = r["Name"] or ""
-    held = 1928 + n if n >= 6 else {1: 1929, 2: 1930, 3: 1930, 4: 1931, 5: 1932}[n]
-    years.setdefault(n, {"n": n, "y": r["Year"], "h": held, "a": []})["a"].append([cat, ids, 1 if r["Winner"] == "True" else 0, who])
+    # Songs show their title, so the writers go in a fifth item
+    y["a"].append([cat, ids, 1 if r["Winner"] == "True" else 0, who] + ([pairs] if isinstance(who, str) and "Song)" in r["CanonicalCategory"] else []))
 for y in years.values():
     y["a"].sort(key=lambda a: (a[0], -a[2]))
 
