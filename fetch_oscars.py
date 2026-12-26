@@ -67,7 +67,9 @@ for r in rows:
     for i, t in zip(r["FilmId"].split("|"), r["Film"].split("|")):
         names.setdefault(i, t)
     n = int(r["Ceremony"])
-    who = (r["Nominees"] or r["Name"] or "").replace("|", ", ")
+    # Names as [name, IMDb id] pairs, so link_oscar_people.py can tie them to people on the site
+    people, nms = (r["Nominees"] or "").split("|"), (r["NomineeIds"] or "").split("|")
+    who = [[a, b] for a, b in zip(people, nms)] if r["Nominees"] and len(people) == len(nms) else (r["Nominees"] or r["Name"] or "").replace("|", ", ")
     if r["Class"] == "Music" and "Song)" in r["CanonicalCategory"] and r["Detail"]:
         who = "“%s”" % r["Detail"].split("|")[0].strip("“”\"")
     elif r["CanonicalCategory"] == "INTERNATIONAL FEATURE FILM":

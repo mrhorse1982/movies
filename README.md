@@ -12,6 +12,7 @@ TMDB_KEY_FILE=~/.secrets/tmdb_key python3 fetch_details.py  # running times and 
 python3 build.py path/to/Movies_Top_20.xlsx                   # merge the new image paths, running times and genres
 TMDB_KEY_FILE=~/.secrets/tmdb_key python3 find_sequels.py    # refresh the Sequels to watch and franchise Ranking pages
 TMDB_KEY_FILE=~/.secrets/tmdb_key python3 fetch_oscars.py     # once a year: after the Oscar nominations and after the ceremony
+TMDB_KEY_FILE=~/.secrets/tmdb_key python3 link_oscar_people.py  # link Oscar nominees to people on the site (every update)
 git add data/ && git commit -m "Refresh data" && git push
 ```
 
