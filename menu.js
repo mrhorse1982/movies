@@ -1,7 +1,7 @@
 "use strict";
 // Menu: drop-down groups on a computer; on a phone the bottom bar's More button opens all the groups in a panel.
 const menuEl = document.querySelector("#menu"), moreBtn = document.querySelector(".tabbar button"), findBtn = document.querySelector(".find");
-const SUBPAGE_OF = { franchise: "franchises", ranking: "franchises" };
+const SUBPAGE_OF = { franchise: "franchises", ranking: "franchises", tickets: "cinema" };
 
 function openMenu(open) { document.body.classList.toggle("menu-open", open); moreBtn.setAttribute("aria-expanded", open); }
 function openGroup(group) {

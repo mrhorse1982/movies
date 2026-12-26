@@ -7,7 +7,7 @@ function cinemaStub(d) {
     <span class="stub-main"><small>Admit one</small><b>${esc(f.t)}</b>${stars(d.r)}</span>
     <span class="stub-date"><b>${+d.d.slice(8)}</b>${MON[d.d.slice(5, 7) - 1]}<br>${d.d.slice(0, 4)}</span></a>`;
 }
-// My collection: Carl's real tickets (data/tickets.json), redrawn in the cinema's colours; tapping one opens the photo.
+// My collection (#/tickets): Carl's real tickets (data/tickets.json), redrawn in the cinema's colours; tapping one opens the photo.
 const CINEMA_LOOK = [[/^odeon/i, "tk-odeon"], [/^showcase/i, "tk-showcase"]];
 const clock = t => { const [h, m] = t.split(":"); return `${h % 12 || 12}:${m}${h < 12 ? "am" : "pm"}`; };
 function cinemaTicket(t) {
@@ -22,12 +22,19 @@ function cinemaTicket(t) {
   return t.img ? `<details class="tk"><summary>${face}<span class="tk-hint">My real ticket</span></summary>
     <img loading="lazy" alt="My ticket for ${esc(f.t)}" src="${esc(t.img)}">${link}</details>` : `<div class="tk">${face}${link}</div>`;
 }
+// The tickets have their own page, linked from the cinema page
+pages.tickets = function () {
+  const tickets = (S.tickets || []).slice().sort((a, b) => b.d.localeCompare(a.d));
+  const cinemas = new Set(tickets.map(t => t.cinema).filter(Boolean)).size;
+  return `<h1>My collection</h1>
+    <p class="muted">${plural(tickets.length, "cinema ticket")} from ${plural(cinemas, "cinema")}, newest first. Tap one to see the real thing.</p>
+    <div class="stubs">${tickets.map(cinemaTicket).join("")}</div>`;
+};
 pages.cinema = function () {
   const score = id => FILMSTATS[id].avg;
   const films = Object.keys(F).filter(id => F[id].cin)
     .sort((a, b) => (score(b) ?? -1) - (score(a) ?? -1) || F[b].y - F[a].y || F[a].t.localeCompare(F[b].t));
-  const tickets = (S.tickets || []).slice().sort((a, b) => b.d.localeCompare(a.d));
-  const cinemas = new Set(tickets.map(t => t.cinema).filter(Boolean)).size;
+  const tickets = S.tickets || [];
   // A ticket can also date a trip from before the diary
   const logged = DIARY.filter(d => d.c), inDiary = new Set(logged.map(d => d.m));
   const trips = [...logged, ...tickets.filter(t => t.m && !inDiary.has(t.m)).map(t => ({ m: t.m, d: t.d, r: score(t.m) == null ? null : Math.round(score(t.m) * 2) / 2 }))]
@@ -37,7 +44,6 @@ pages.cinema = function () {
   const years = Object.keys(byYear).sort().reverse(), most = Math.max(...years.map(y => byYear[y].length));
   const top = years.find(y => byYear[y].length === most);
   const hours = films.reduce((t, id) => t + (F[id].rt || 0), 0) / 60;
-  const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
   const people = pick => {
     const c = {}; films.forEach(id => new Set(pick(F[id])).forEach(p => { if (P[p]) c[p] = (c[p] || 0) + 1; }));
     return rankList(Object.entries(c).sort((a, b) => b[1] - a[1] || P[a[0]].n.localeCompare(P[b[0]].n)).slice(0, 10)
@@ -49,15 +55,14 @@ pages.cinema = function () {
 
   return `<section class="hero"><div class="hero-text"><span class="eyebrow">On the big screen</span>
       <h1 class="display">At the cinema</h1>
-      <p>${plural(films.length, "film")} from the diary seen at the cinema, including ${plural(trips.length, "dated trip")}.</p></div>
+      <p>${plural(films.length, "film")} from the diary seen at the cinema, including ${plural(trips.length, "dated trip")}.</p>
+      ${tickets.length ? `<a class="btn review-btn" href="#/tickets">🎟️ My collection: ${plural(tickets.length, "ticket")} →</a>` : ""}</div>
       <div class="tiles hero-tiles">
         ${tile(films.length, "Films seen at the cinema", "🎟️")}
         ${tile(r2(avg(rated.map(score))), "Average diary rating", "⭐")}
         ${tile(Math.round(hours).toLocaleString(), "Hours of film", "⏱️")}
         ${tile(top, `Top release year (${plural(most, "film")})`, "🏆")}
       </div></section>
-    ${tickets.length ? `<h2 class="section">My collection</h2><p class="note">${plural(tickets.length, "ticket")} from ${plural(cinemas, "cinema")}, newest first. Tap one to see the real thing.</p>
-    <div class="stubs">${tickets.map(cinemaTicket).join("")}</div>` : ""}
     <h2 class="section">Your best-rated</h2><div class="shelf">${rated.slice(0, 20).map(id => poster(id)).join("")}</div>
     <h2 class="section">Trips by date</h2>${stubs(tripYears.slice(0, 3))}
     ${tripYears.length > 3 ? `<details class="stub-more"><summary>Earlier trips</summary>${stubs(tripYears.slice(3))}</details>` : ""}
