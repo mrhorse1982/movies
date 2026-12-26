@@ -47,7 +47,6 @@ pages.sequels = function (tab, sort) {
 const _afterSeq = afterRender;
 afterRender = function (r) {
   _afterSeq(r);
-  if (r === "sequels") document.querySelector('nav a[href="#/franchises"]')?.classList.add("on");
   if (r !== "sequels" || !$("#sqf")) return;
   $("#sqf").oninput = () => { const q = $("#sqf").value.toLowerCase().trim(); let shown = 0;
     document.querySelectorAll(".sqrow").forEach(el => { const ok = !q || el.dataset.k.includes(q); el.hidden = !ok; shown += ok; });
