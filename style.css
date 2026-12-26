@@ -341,8 +341,12 @@ details[open] .chev{transform:rotate(180deg)}
 .os-grid{margin-top:0}.os-grid .poster{width:100%}
 .os-pick{margin:0}
 .os-jump{margin:0 0 0 auto;padding:6px 14px;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none}
-.os-scope{margin-top:30px;scroll-margin-top:90px}
-@media(max-width:760px){.os-scope{scroll-margin-top:230px}}
+.os-scope{margin-top:30px}
+.os-scope,.os-row{scroll-margin-top:120px}
+.os-decades{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.os-decades .more{margin:0;padding:4px 11px;font-size:12px}
+.os-row .p-note{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:760px){.os-scope,.os-row{scroll-margin-top:230px}}
 .os-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;align-items:start}
 .os-cats h2{margin:16px 0 8px}
 .os-cats ul{list-style:none;margin:0;padding:0}
