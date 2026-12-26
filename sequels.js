@@ -10,7 +10,7 @@ fetch("data/sequels.json").then(r => r.json()).then(d => {
 const tmdbUrl = id => `https://www.themoviedb.org/movie/${id}`;
 const unseenPoster = (m, note) => {
   const h = hash(m.t) % 360, yr = m.d.slice(0, 4);
-  return `<a class="poster unseen${m.p ? " real" : ""}" href="${tmdbUrl(m.id)}" target="_blank" rel="noopener" style="--h:${h};--h2:${(h + 60) % 360}" title="${esc(m.t)} (${yr}) · not seen · opens TMDB">
+  return `<a class="poster unseen${m.p ? " real" : ""}" href="${m.url || tmdbUrl(m.id)}" target="_blank" rel="noopener" style="--h:${h};--h2:${(h + 60) % 360}" title="${esc(m.t)} (${yr}) · not seen · opens ${m.url ? "IMDb" : "TMDB"}">
     ${m.p ? `<img loading="lazy" alt="${esc(m.t)} poster" src="${isrc(m.p, "w342")}">` : `<span class="p-year">${yr}</span><span class="p-title">${esc(m.t)}</span>`}
     <span class="p-foot"><span class="p-note">${note}</span></span></a>`;
 };

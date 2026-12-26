@@ -325,3 +325,28 @@ details[open] .chev{transform:rotate(180deg)}
   .rkn{font-size:17px}
   .rkstate{grid-column:3/-1}
 }
+
+/* Oscars */
+.os-years{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.os-card{display:flex;gap:14px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(160deg,var(--panel2),var(--panel));color:var(--text)}
+.os-card:hover{border-color:rgba(255,180,58,.45)}
+.os-card img,.os-card em{flex:0 0 66px;width:66px;height:99px;object-fit:cover;border-radius:7px;background:var(--panel2)}
+.os-card img.no{filter:grayscale(.65) brightness(.7)}
+.os-card>span{flex:1;min-width:0}
+.os-card b{display:block;font:400 28px/1 "Bebas Neue",Impact,sans-serif;letter-spacing:1px;color:var(--accent)}
+.os-card small{display:block;color:var(--muted);font-size:12px;line-height:1.4}
+.os-card b+small{color:var(--text);font-size:13px;font-weight:600}
+.os-bar{display:block;height:6px;margin:7px 0;border-radius:999px;background:rgba(255,255,255,.09);overflow:hidden}
+.os-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--accent2),var(--accent))}
+.os-grid{margin-top:0}.os-grid .poster{width:100%}
+.os-pick{margin:0}
+.os-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;align-items:start}
+.os-cats h2{margin:16px 0 8px}
+.os-cats ul{list-style:none;margin:0;padding:0}
+.os-cats li{display:flex;gap:6px;padding:6px 0;border-top:1px solid rgba(255,255,255,.05)}
+.os-cats li>span{flex:0 0 22px}
+.os-cats li>div{min-width:0}
+.os-cats li.won a{font-weight:700}
+.os-cats small{display:block;color:var(--muted);font-size:12px;line-height:1.35}
+.os-yes{color:var(--green)}.os-yes::before{content:"✓ "}
+.os-film{margin:0 0 10px;color:#c9ced6}.os-film b{color:var(--accent)}

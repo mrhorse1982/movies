@@ -167,6 +167,8 @@ if os.path.exists(IMG):
     for mid, v in images.get("films", {}).items():
         if mid in films and v.get("p"):
             films[mid]["img"] = v["p"]
+        if mid in films and isinstance(v.get("id"), int):
+            films[mid]["tm"] = v["id"]  # TMDB id: lets the Oscars pages tell which nominees have been seen
     for pid, path in images.get("people", {}).items():
         if pid in people:
             people[pid]["img"] = path
