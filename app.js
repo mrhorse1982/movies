@@ -172,6 +172,7 @@ const pages = {
         ${tile(ty.length.toLocaleString(), `Watched in ${thisYear}`, "📅")}
         ${tile(Object.keys(DIR).length.toLocaleString(), "Directors", "🎥")}
       </div></section>
+    ${goalsCard()}
     ${onThisDay(todayMD())}
     <h2 class="section">Recently watched <a class="more-link" href="#/diary">Full diary →</a></h2>
     <div class="shelf">${recent.map(d => poster(d.m, { r: d.r, note: fmtDate(d.d) + (d.rw ? " · rewatch" : "") })).join("")}</div>
