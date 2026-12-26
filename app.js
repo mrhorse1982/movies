@@ -34,7 +34,7 @@ const poster = (id, opts = {}) => {
 const initials = n => String(n).replace(/\(.*?\)/g, "").split(/\s+/).filter(Boolean).map(w => w[0]).filter(c => /\p{L}/u.test(c)).slice(0, 2).join("").toUpperCase();
 const avatar = (pid, big) => { const p = P[pid]; if (!p) return ""; const h = hash(p.n) % 360;
   if (p.img) return `<span class="avatar photo${big ? " big" : ""}${p.x ? " gone" : ""}"><img loading="lazy" alt="" src="${TMDB}${big ? "h632" : "w185"}${esc(p.img)}"></span>`;
-  return `<span class="avatar${big ? " big" : ""}${p.x ? " gone" : ""}" style="--h:${h}">${esc(initials(p.n))}</span>`; };
+  return `<span${MORE.ready ? "" : ` data-photo="${esc(pid)}"`} class="avatar${big ? " big" : ""}${p.x ? " gone" : ""}" style="--h:${h}">${esc(initials(p.n))}</span>`; };
 const personCard = (pid, sub) => `<a class="pcard" href="#/person/${pid}">${avatar(pid)}<span><b${P[pid].x ? ' class="dead"' : ""}>${esc(P[pid].n)}${P[pid].x ? " †" : ""}</b><small>${sub}</small></span></a>`;
 const tile = (val, label, icon = "") => `<div class="tile">${icon ? `<i>${icon}</i>` : ""}<b>${val}</b><span>${label}</span></div>`;
 
@@ -460,14 +460,16 @@ function route() {
   NAV.tables = saved ? saved.tables : null;
   const [name, ...args] = location.hash.replace(/^#\/?/, "").split("/");
   const r = name || "home";
-  const page = pages[r] || notFound;
+  if (!MORE.ready) loadMore();
+  const page = !MORE.ready && MORE.wait.includes(r) ? () => `<h1>${r === "quiz" ? "Quiz" : "Six Degrees"}</h1><p class="muted" id="morewait">Loading…</p>` : pages[r] || notFound;
   $("#app").innerHTML = page(...args);
   const h = $("#app h1");
   NAV.title = r === "home" ? "Home" : (h ? h.textContent.trim() : "previous page");
   if (r !== "home" || st.depth > 0) $("#app").insertAdjacentHTML("afterbegin", backButton(st));
   document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#/" + r));
+  DRAWN = location.hash;
   document.title = (r === "home" ? "" : (h ? h.textContent + " · " : "")) + "Carl's Film Stats";
-  afterRender(r);
+  if (!$("#morewait")) afterRender(r);
   if (saved) {
     saved.inputs.forEach(([id, v]) => { const el = document.getElementById(id); if (el && el.value !== v) { el.value = v; el.dispatchEvent(new Event(el.tagName === "SELECT" ? "change" : "input")); } });
     const ds = $("#app").querySelectorAll("details"); saved.open.forEach(i => ds[i] && (ds[i].open = true));
@@ -480,14 +482,15 @@ function route() {
 }
 window.addEventListener("pagehide", saveView);
 
-// Global search
+// Global search. The list of everything searchable is made the first time it's needed.
 function setupSearch() {
-  const items = [...Object.entries(F).map(([id, f]) => ({ k: f.t.toLowerCase(), h: `#/film/${id}`, l: `${esc(f.t)} <small>(${esc(f.y)})</small>`, w: FILMSTATS[id].views + 1000 })),
+  let items = null;
+  const makeItems = () => items ||= [...Object.entries(F).map(([id, f]) => ({ k: f.t.toLowerCase(), h: `#/film/${id}`, l: `${esc(f.t)} <small>(${esc(f.y)})</small>`, w: FILMSTATS[id].views + 1000 })),
     ...Object.entries(P).map(([id, p]) => ({ k: p.n.toLowerCase(), h: `#/person/${id}`, l: `${esc(p.n)}${p.x ? " †" : ""} <small>${[ACT[id] && ACT[id].length + " as actor", DIR[id] && DIR[id].length + " directed"].filter(Boolean).join(", ")}</small>`, w: (ACT[id]?.length || 0) + (DIR[id]?.length || 0) }))];
   const q = $("#q"), box = $("#results");
   q.oninput = () => {
     const s = q.value.trim().toLowerCase(); if (s.length < 2) { box.style.display = "none"; return; }
-    const hits = items.filter(i => i.k.includes(s)).sort((a, b) => (b.k.startsWith(s) - a.k.startsWith(s)) || b.w - a.w).slice(0, 25);
+    const hits = makeItems().filter(i => i.k.includes(s)).sort((a, b) => (b.k.startsWith(s) - a.k.startsWith(s)) || b.w - a.w).slice(0, 25);
     box.innerHTML = hits.map((h, i) => `<a href="${h.h}"${i ? "" : ' class="sel"'}>${h.l}</a>`).join("") || '<a class="muted">No matches</a>';
     box.style.display = "block";
   };
@@ -496,8 +499,30 @@ function setupSearch() {
   document.addEventListener("click", e => { if (!e.target.closest(".search")) box.style.display = "none"; });
 }
 
-fetch("data/site.json").then(r => r.json()).then(data => {
+// The site opens on data/core.json. Roles, most photos and Letterboxd links follow in data/more.json.
+const MORE = { ready: false, wait: ["quiz", "degrees"], redraw: ["film", "person"] };
+let DRAWN = "", STAMP = "";
+const getJson = (url, opts) => fetch(url, opts).then(r => { if (!r.ok) throw new Error(`${url}: ${r.status}`); return r.json(); });
+function start(data) {
   S = data; index(); setupSearch();
   $("#foot").innerHTML = `Built from Carl's film workbook on ${fmtDate(S.built)}. Cast and life-status coverage is partial.<span class="tmdb-credit">Posters and photos from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</span>`;
   window.onhashchange = route; route();
-}).catch(e => { $("#app").innerHTML = `<p>Could not load data: ${esc(e)}</p>`; });
+}
+function loadMore() {
+  return MORE.loading ||= getJson(`data/more.json?${STAMP}`).then(more => {
+    // The site was updated between the two downloads, so the parts don't fit together: start again with the new ones
+    if (more.stamp !== STAMP) throw new Error("data files are from different builds");
+    addMore(S, more); MORE.ready = true;
+    const page = location.hash.replace(/^#\/?/, "").split("/")[0];
+    if (location.hash !== DRAWN) return; // already moving to another page
+    if (MORE.wait.includes(page) || MORE.redraw.includes(page)) return route();
+    document.querySelectorAll("[data-photo]").forEach(el => { if (P[el.dataset.photo]?.img) el.outerHTML = avatar(el.dataset.photo, el.classList.contains("big")); });
+  }).catch(e => {
+    console.warn(e); MORE.loading = null; // the next page opened tries again
+    if ($("#morewait")) $("#morewait").innerHTML = 'Could not load this page. <a href="javascript:location.reload()">Try again</a>';
+  });
+}
+// The other scripts add pages of their own, so wait until they have all run
+const scriptsRun = new Promise(done => document.addEventListener("DOMContentLoaded", done));
+Promise.all([getJson("data/core.json"), scriptsRun]).then(([core]) => { STAMP = core.stamp; start(unpackCore(core)); })
+  .catch(e => { $("#app").innerHTML = `<p>Could not load data: ${esc(e)}</p>`; });

@@ -4,10 +4,27 @@
 <meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Carl's Film Stats</title><link rel="icon" type="image/png" sizes="32x32" href="/icons/films-32.png"><link rel="icon" type="image/png" sizes="64x64" href="/icons/films-64.png"><link rel="apple-touch-icon" href="/icons/films-180.png">
+<link rel="preload" href="data/core.json" as="fetch" crossorigin>
+<link rel="preconnect" href="https://image.tmdb.org">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="connect.css">
 <link rel="stylesheet" href="quiz.css">
 <link rel="stylesheet" href="cinema.css">
+<script defer src="data.js"></script>
+<script defer src="app.js"></script>
+<script defer src="stats.js"></script>
+<script defer src="sequels.js"></script>
+<script defer src="ranking.js"></script>
+<script defer src="extras.js"></script>
+<script defer src="review.js"></script>
+<script defer src="milestones.js"></script>
+<script defer src="goals.js"></script>
+<script defer src="oscars.js"></script>
+<script defer src="connect.js"></script>
+<script defer src="quiz.js"></script>
+<script defer src="cinema.js"></script>
 </head>
 <body>
 <header>
@@ -33,18 +50,6 @@
 </header>
 <main id="app"><p class="muted">Loading…</p></main>
 <footer id="foot"></footer>
-<script src="app.js"></script>
-<script src="stats.js"></script>
-<script src="sequels.js"></script>
-<script src="ranking.js"></script>
-<script src="extras.js"></script>
-<script src="review.js"></script>
-<script src="milestones.js"></script>
-<script src="goals.js"></script>
-<script src="oscars.js"></script>
-<script src="connect.js"></script>
-<script src="quiz.js"></script>
-<script src="cinema.js"></script>
 <div class="home-link" style="text-align:center;padding:28px 16px 40px;clear:both"><a href="/" style="display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:999px;background:#17161f;color:#ecebf0;border:1px solid #3a3746;text-decoration:none;font:600 15px/1.2 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;box-shadow:0 4px 14px #0003"><span aria-hidden="true">🏠</span> Back to Carl's Stats</a></div>
 </body>
 </html>
