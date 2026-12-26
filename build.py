@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Build data/site.json for the film-stats site from Movies_Top_20.xlsx.
+"""Build data/site.json (and core.json + more.json, the same data packed for the browser) for the film-stats site from Movies_Top_20.xlsx.
 
 Usage: python3 build.py path/to/Movies_Top_20.xlsx
 """
 import datetime as dt, json, re, sys, os
 import openpyxl
+from split_data import write_split
 
 SRC = sys.argv[1] if len(sys.argv) > 1 else "Movies_Top_20.xlsx"
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "site.json")
@@ -214,6 +215,7 @@ site = {"built": dt.date.today().isoformat(), "films": films, "people": people, 
         "franchises": franchises, "remakes": remakes}
 with open(OUT, "w", encoding="utf-8") as fh:
     json.dump(site, fh, ensure_ascii=False, separators=(",", ":"))
+write_split(site, os.path.dirname(OUT))
 print("films %d, people %d (deceased %d), diary %d, franchises %d, remakes %d -> %s (%.1f MB)" % (
     len(films), len(people), sum(1 for p in people.values() if "x" in p), len(diary), len(franchises),
     len(remakes), OUT, os.path.getsize(OUT) / 1e6))

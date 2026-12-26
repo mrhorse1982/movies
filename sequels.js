@@ -1,7 +1,7 @@
 "use strict";
 // Sequels to watch: #/sequels/<sequels|earlier|soon>/<az|most>. Data from data/sequels.json (find_sequels.py).
 let SEQ = null;
-fetch("data/sequels.json").then(r => r.json()).then(d => {
+fetch("data/sequels.json", { priority: "low" }).then(r => r.json()).then(d => {
   // Films released since the data was built stop counting as upcoming.
   const t = new Date(), today = `${t.getFullYear()}-${pad2(t.getMonth() + 1)}-${pad2(t.getDate())}`;
   d.series.forEach(s => s.m.forEach(m => m.up = m.d > today));

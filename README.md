@@ -17,7 +17,7 @@ TMDB_KEY_FILE=~/.secrets/tmdb_key python3 link_oscar_people.py  # link Oscar nom
 git add data/ && git commit -m "Refresh data" && git push
 ```
 
-`build.py` rewrites `data/site.json`; the pages (`index.html`, `app.js`, `style.css`) read it in the browser. GitHub Pages serves the `main` branch root.
+`build.py` rewrites `data/site.json`, which the other scripts read, and packs the same data into `data/core.json` and `data/more.json` (`split_data.py`), which the pages load: core first, so the site opens quickly, then the rest. `data.js` unpacks them. If you change `site.json` any other way, run `python3 split_data.py`. GitHub Pages serves the `main` branch root.
 
 Posters and photos come from TMDB (image paths only are stored in `data/images.json`). This product uses the TMDB API but is not endorsed or certified by TMDB.
 
