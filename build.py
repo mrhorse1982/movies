@@ -45,6 +45,8 @@ people = {}
 for r in rows("Person Registry"):
     if r[0] and str(r[0]).startswith("P") and r[1]:
         people[r[0]] = {"n": str(r[1])}
+        born = r[7] if len(r) > 7 else None  # "Born" column: a date, or text for a year alone / before 1900
+        if born: people[r[0]]["b"] = d(born) or str(born)
 
 # Diary
 diary = []
@@ -122,7 +124,18 @@ for r in rows("Deceased Actor Analysis", 1):
             if pid:
                 causes[pid] = r[c + 3]
             break
+# Birth dates from fetch_births.py: used for anyone the workbook has no date for yet, and to spot living people TMDB
+# lists as dead ("bx": the site then shows no current age)
+BIRTHS = os.path.join(os.path.dirname(OUT), "births.json")
+if os.path.exists(BIRTHS):
+    for pid, v in json.load(open(BIRTHS, encoding="utf-8")).items():
+        if pid in people and pid not in dead:
+            if v.get("b"): people[pid].setdefault("b", v["b"])
+            if v.get("d"): people[pid]["bx"] = 1
 for pid, info in dead.items():
+    if pid in people:  # one birth date per person: with the death details for the deceased
+        b = people[pid].pop("b", None)
+        info["born"] = info.get("born") or b
     if pid in causes:
         info["cause"] = causes[pid]
     if pid in people:
