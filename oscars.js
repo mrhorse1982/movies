@@ -87,10 +87,14 @@ pages.oscars = function (key, scope, ...rest) {
 
 const oscAll = (w, won) => w.years.flatMap(r => won ? r.list.filter(x => x.won) : r.list);
 function oscAwards() {
+  // Awards still given come first, in the usual order; then the discontinued ones, most recently given first.
+  // Honorary awards are still given, but rarely name a film, so their last year here doesn't mean they stopped.
+  const last = w => w.years[0].y.n, now = w => last(w) === OSC.years[0].n || w === OSC.awards[OSC.awards.length - 1];
+  const current = OSC.awards.filter(now), old = OSC.awards.filter(w => !now(w)).sort((a, b) => last(b) - last(a));
   return `<h1>Oscars by award</h1>${oscTabs("awards")}<p class="muted">Pick an award to see its winners and nominees for every year.</p>
-    <div class="os-years">${OSC.awards.map(w => { const all = oscAll(w), won = oscAll(w, true), ys = w.years.map(r => r.y.y);
+    ${[["Given today", current], ["No longer given", old]].map(([t, l]) => `<h2 class="section">${t} (${l.length})</h2><div class="os-years">${l.map(w => { const all = oscAll(w), won = oscAll(w, true), ys = w.years.map(r => r.y.y);
       return `<a class="os-card" href="#/oscars/award/${w.slug}"><span><b>${esc(w.name)}</b><small>${ys.length > 1 ? `${ys[ys.length - 1]} to ${ys[0]}` : ys[0]}</small>${oscBar(all)}
-        <small>Seen ${oscCount(all)} films</small><small>Winners: ${oscCount(won)}</small></span></a>`; }).join("")}</div>`;
+        <small>Seen ${oscCount(all)} films</small><small>Winners: ${oscCount(won)}</small></span></a>`; }).join("")}</div>`).join("")}`;
 }
 
 function oscAward(slug, who, seen) {
