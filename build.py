@@ -211,8 +211,16 @@ if os.path.isdir(PDIR):
         if mid in films:
             films[mid]["img"] = "img/posters/" + fn
 
+# Carl's real cinema tickets, kept by hand: "m" film, "d" date, "time", "cinema", "screen", "seats", "img" photo.
+# A film not in the diary has "t" (title) and "y" (year) in place of "m". Never keep barcodes or booking codes: the site is public.
+TIX = os.path.join(os.path.dirname(OUT), "tickets.json")
+tickets = json.load(open(TIX, encoding="utf-8")) if os.path.exists(TIX) else []
+for t in tickets:
+    if "m" in t and t["m"] not in films:
+        raise SystemExit("tickets.json: unknown film " + t["m"])
+
 site = {"built": dt.date.today().isoformat(), "films": films, "people": people, "diary": diary,
-        "franchises": franchises, "remakes": remakes}
+        "franchises": franchises, "remakes": remakes, "tickets": tickets}
 with open(OUT, "w", encoding="utf-8") as fh:
     json.dump(site, fh, ensure_ascii=False, separators=(",", ":"))
 write_split(site, os.path.dirname(OUT))
