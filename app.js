@@ -118,6 +118,7 @@ function onThisDay(md, full) {
   const nFilms = p => new Set([...(ACT[p] || []), ...(DIR[p] || [])]).size;
   const died = Object.keys(P).filter(p => P[p].x?.died?.slice(5) === md && known(p)).sort((a, b) => P[b].x.died.localeCompare(P[a].x.died));
   const born = Object.keys(P).filter(p => P[p].x?.born?.slice(5) === md && known(p)).sort((a, b) => P[b].x.born.localeCompare(P[a].x.born));
+  const bdays = Object.keys(P).filter(p => !P[p].x && !P[p].bx && P[p].b?.length === 10 && P[p].b.slice(5) === md && known(p)).sort((a, b) => nFilms(b) - nFilms(a) || P[a].n.localeCompare(P[b].n));
   const yrs = [...new Set(seen.map(d => d.d.slice(0, 4)))];
   const nav = `<span class="otd-nav">
       <a href="#/day/${shiftMD(md, -1)}" title="${mdName(shiftMD(md, -1))}">‹</a>
@@ -134,8 +135,13 @@ function onThisDay(md, full) {
       const life = kind === "Died" ? `Died ${y}${x.age != null ? `, aged ${x.age}` : ""}` : `Born ${y}${x.died ? ` · died ${x.died.slice(0, 4)}` : ""}`;
       return personCard(p, `${life} · ${nFilms(p)} ${nFilms(p) === 1 ? "film" : "films"} seen`); }).join("")}
       ${!full && list.length > 6 ? `<p class="small"><a href="#/day/${md}">+ ${list.length - 6} more</a></p>` : ""}</div></div>` : "";
+  const age = p => { const n = thisYear - P[p].b.slice(0, 4); return md === todayMD() ? `${n} today` : `${md < todayMD() ? "Turned" : "Turns"} ${n} this year`; };
+  const birthdays = bdays.length ? `<div class="panel memoriam bdays"><h2>🎂 ${md === todayMD() ? "Birthdays today" : `Birthdays on ${mdName(md)}`}</h2><div class="pgrid wide">${bdays.slice(0, full ? 999 : 6).map(p =>
+      personCard(p, `${age(p)} · ${nFilms(p)} ${nFilms(p) === 1 ? "film" : "films"} seen`)).join("")}
+      ${!full && bdays.length > 6 ? `<p class="small"><a href="#/day/${md}">+ ${bdays.length - 6} more</a></p>` : ""}</div></div>` : "";
   return `<section class="otd${full ? " full" : ""}">${head}${summary}
     ${seen.length ? `<div class="shelf">${seen.map(d => poster(d.m, { r: d.r, note: `${d.d.slice(0, 4)} · ${ago(+d.d.slice(0, 4))}${d.rw ? " · rewatch" : ""}` })).join("")}</div>` : ""}
+    ${birthdays}
     ${died.length || born.length ? `<div class="cols otd-people">${people(died, "Died")}${people(born, "Born")}</div>` : ""}
     ${full && seen.length ? `<h2 class="section">Every viewing on ${mdName(md)}</h2>${table([
       { t: "Date", v: d => d.d, h: d => fmtDate(d.d) },
