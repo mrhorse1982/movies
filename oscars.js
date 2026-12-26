@@ -138,6 +138,31 @@ function oscYear(y, scope) {
     ${oscSplit(pick(scope), oscTally)}`;
 }
 
+// Everything one film or person won or was nominated for, newest first. Null when there is nothing.
+function oscRecord(kind, id) {
+  const mine = who => Array.isArray(who) && who.some(([, nm]) => OSC.people[nm] === id), rows = [], special = OSC.cats.length - 1;
+  OSC.years.forEach(y => {
+    y.a.forEach(([c, ids, won, who, writers]) => {
+      if (kind === "film" ? ids.some(t => OSC.films[t].m === id) : mine(who) || mine(writers)) rows.push({ y, won, name: OSC.cats[c], ids, who, writers, special: c === special });
+    });
+    if (kind === "person") y.s.forEach(([name, who]) => { if (mine(who)) rows.push({ y, name, ids: [], who, special: true }); });
+  });
+  if (!rows.length) return null;
+  const years = new Set(rows.map(r => r.y)).size;
+  const detail = r => {
+    const year = `<a href="#/oscars/${r.y.key}">${r.y.y}</a>`, song = r.writers ? esc(r.who) : "";
+    if (kind === "film") return [song, r.writers ? oscWho(r.writers) : oscWho(r.who), years > 1 ? year : ""];
+    return [r.ids.map(oscLink).join(", "), song, year];
+  };
+  const part = (title, l, icon) => l.length ? `<h3>${title}</h3><ul>${l.map(r => `<li><span>${icon}</span><div><b>${esc(r.name)}</b><small>${detail(r).filter(Boolean).join(" · ")}</small></div></li>`).join("")}</ul>` : "";
+  const real = rows.filter(r => !r.special), won = real.filter(r => r.won), extra = rows.filter(r => r.special);
+  const sum = [real.length ? (won.length ? `${plural(won.length, "Oscar win")} from ${plural(real.length, "nomination")}` : plural(real.length, "Oscar nomination")) : "",
+    extra.length ? plural(extra.length, real.length ? "special award" : "special Oscar") : ""].filter(Boolean).join(" · ");
+  const foot = kind === "film" ? `<p><a href="#/oscars/${rows[0].y.key}">All the Oscar films of ${rows[0].y.y} →</a></p>` : "";
+  return { sum, best: kind === "film" && won.some(r => r.name === "Best Picture"),
+    html: part("Won", won, "🏆") + part("Special awards", extra, "🏅") + part("Nominated", real.filter(r => !r.won), "·") + foot };
+}
+
 const _afterOscars = afterRender;
 afterRender = function (r) {
   _afterOscars(r);
@@ -147,12 +172,21 @@ afterRender = function (r) {
   document.querySelectorAll(".os-scope a").forEach(a => a.onclick = e => { e.preventDefault(); history.replaceState(history.state, "", a.getAttribute("href")); route(); });
   // The year picker has no id on purpose: route() would restore its old value on Back and jump forward again.
   if (r === "oscars" && $(".osy")) $(".osy").onchange = e => { const [, , , scope] = location.hash.split("/"); if (e.target.value !== location.hash.split("/")[2]) location.hash = `#/oscars/${e.target.value}/${scope || "all"}`; };
-  // Film pages: a line with the film's Oscar record.
+  // Film and person pages: a button that opens their wins and nominations in a pop-up window.
   const hash = location.hash;
-  if (r === "film") loadOscars().then(() => {
-    const m = hash.split("/")[2], by = $(".film-info .byline");
-    if (location.hash !== hash || !by || $(".os-film")) return;
-    const lines = OSC.years.flatMap(y => y.list.filter(x => oscSeen(x) === m).map(x => `<p class="os-film"><a href="#/oscars/${y.key}">${ordinal(y.n)} Oscars</a>: ${oscTally(x)}${x.bestWon ? " · <b>Best Picture</b>" : ""}</p>`));
-    by.insertAdjacentHTML("afterend", lines.join(""));
+  if (r === "film" || r === "person") loadOscars().then(() => {
+    const id = hash.split("/")[2], at = r === "film" ? $(".film-info .byline") : $(".person-hero");
+    if (location.hash !== hash || !at || $(".os-open")) return;
+    const rec = oscRecord(r, id);
+    if (!rec) return;
+    at.insertAdjacentHTML("afterend", `<button class="os-open"><span>🏆</span><span>${rec.sum}${rec.best ? "<small>Best Picture winner</small>" : ""}</span><em>View ›</em></button>`);
+    // The window lives inside #app, so moving to another page removes it.
+    $("#app").insertAdjacentHTML("beforeend", `<dialog class="os-win" aria-label="Oscars"><button class="os-x" aria-label="Close">✕</button>
+      <h2>${esc(r === "film" ? F[id].t : P[id].n)}</h2><p class="muted">${rec.sum}</p>${rec.html}</dialog>`);
+    const win = $(".os-win");
+    $(".os-open").onclick = () => { win.showModal(); win.scrollTop = 0; };
+    // Close on ✕, on any link (it may point at the page underneath) and on a tap outside the window.
+    win.onclick = e => { const b = win.getBoundingClientRect(), out = e.clientY < b.top || e.clientY > b.bottom || e.clientX < b.left || e.clientX > b.right;
+      if (e.target.closest(".os-x, a") || (e.target === win && out)) win.close(); };
   }).catch(() => {});
 };

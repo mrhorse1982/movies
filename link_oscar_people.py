@@ -46,12 +46,12 @@ ACTING = {i for i, c in enumerate(oscars["cats"]) if c.startswith(("Actor", "Act
 top = set()  # acting and directing nominees: worth a look-up even when the Academy spells the name differently
 names, nominated = collections.defaultdict(set), collections.defaultdict(set)
 for y in oscars["years"]:
-    for a in y["a"]:
-        if isinstance(a[3], list):
-            for n, nm in a[3]:
+    for a in y["a"] + [[None, [], 1, who] for _, who in y["s"]]:
+        for who in a[3:]:
+            for n, nm in who if isinstance(who, list) else []:
                 if nm.startswith("nm"):
-                    names[nm].add(norm(n)); nominated[nm].update(oscars["films"][i].get("id") for i in a[1])
-                    if a[0] in ACTING: top.add(nm)
+                    names[nm].update([norm(n)] if n else []); nominated[nm].update(oscars["films"][i].get("id") for i in a[1])
+                    if a[0] in ACTING or not a[1]: top.add(nm)
 links = {nm: pid for nm, pid in {**links, **HAND}.items() if nm in names and pid in site["people"]}
 todo = [nm for nm, ns in names.items() if nm not in links and (nm in top or any(n in by_name for n in ns))]
 
