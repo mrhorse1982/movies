@@ -26,7 +26,7 @@ function calendar(year) {
       <div class="cal-months">${monthCols.map(([c, m]) => `<span style="grid-column:${c + 1}">${m}</span>`).join("")}</div>
       <div class="cal-dows"><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span></span></div>
       <div class="cal-grid">${cells.join("")}</div></div></div>
-    <p class="muted small cal-key">${days} days with a film. Less <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> More · tap a square to open its film, hover for the list.</p>`;
+    <p class="muted small cal-key">${days} ${days === 1 ? "day" : "days"} with a film. Less <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> More · tap a square to open its film, hover for the list.</p>`;
 }
 
 // Stats › Genres
